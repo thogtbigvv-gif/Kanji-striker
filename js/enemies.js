@@ -231,13 +231,7 @@ function buildEnemy(data, isTarget, x, y, speed, motion, kind) {
     speed: finalSpeed,    // pixels per second at the reference screen height (set by the wave)
     wave: waveState.index, // which wave this ship belongs to
     shooter: false,        // true = carries a gun (see Enemy fire)
-    fireTimer: 0,          // seconds until the next shot (counts down only inside the firing zone)
-    jinkDone: false,       // fast ships: the sideways jink happens once
-    jinkWarn: 0,
-    jinkTime: 0,
-    jinkDir: 0,
-    jinkFrom: 0,
-    jinkTo: 0
+    fireTimer: 0           // seconds until the next shot (counts down only inside the firing zone)
   };
 }
 
@@ -269,8 +263,7 @@ function spawnEnemy(x, y, speed, motion, kind) {
 // The splitter breaks into two mini ships that drift apart (always wrong answers)
 function splitEnemy(enemy) {
   enemy.dead = true;
-  explodeFx(enemy.x, enemy.y + enemy.h / 2, ['#3ddc84', '#9bffbf', '#1a7a46'], 0.8, '#eaffb0');
-  addRing(enemy.x, enemy.y + enemy.h / 2, 40, '#eaffb0', 0.3, 2);
+  burst(enemy.x, enemy.y + enemy.h / 2, '#5dff8a');
   playTone(260, 0.1, 'square', 0.06);
   playTone(390, 0.1, 'square', 0.06, 0.07);
   var baseSpeed = enemy.speed / ENEMY_KINDS.split.speedMult; // the wave speed the splitter was made with
@@ -278,6 +271,21 @@ function splitEnemy(enemy) {
     var mini = buildEnemy(pickDecoy(), false, enemy.x + side * 16, enemy.y + enemy.h * 0.25, baseSpeed, null, 'mini');
     mini.vx = side * MINI_DRIFT;
     enemies.push(mini);
+  }
+}
+
+function burst(x, y, color) {
+  for (var i = 0; i < 12 && particles.length < MAX_PARTICLES; i++) {
+    var angle = Math.random() * Math.PI * 2;
+    var speed = 40 + Math.random() * 120;
+    particles.push({
+      x: x,
+      y: y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: particleLife,
+      color: color
+    });
   }
 }
 
@@ -322,8 +330,6 @@ function loseHp(amount, quiet, learningHit) {
   if (shieldActive) {
     shieldActive = false;
     damageFlash = 0.1;
-    addRing(player.x, player.y, 46, '#66e0ff', 0.4, 4);
-    burst(player.x, player.y, '#66e0ff');
     showToast('SHIELD BLOCKED THE HIT', '#66e0ff');
     playTone(520, 0.1, 'square', 0.07);
     playTone(390, 0.14, 'square', 0.07, 0.08);
@@ -335,7 +341,6 @@ function loseHp(amount, quiet, learningHit) {
     amount -= absorbed;
     if (amount <= 0) {
       damageFlash = 0.1;
-      addRing(player.x, player.y, 36, '#66e0ff', 0.3, 2);
       showToast('HULL SHIELD   ' + Math.ceil(shieldBuffer) + ' LEFT', '#66e0ff');
       playTone(520, 0.1, 'square', 0.07);
       return;
@@ -346,23 +351,11 @@ function loseHp(amount, quiet, learningHit) {
   if (!learningHit) {
     powerLevel = Math.max(0, powerLevel - 1); // contact damage (crash / enemy shot) costs one P level; the combo reset already punishes a wrong answer
   }
-  if (combo >= 5) {
-    addFloater(player.x, player.y - 30, 'COMBO LOST', '#8f99a8');
-  }
   combo = 0;
-  damageFlash = 0.3;
+  damageFlash = 0.25;
   addShake(SHAKE_HURT, SHAKE_HURT_TIME);
-  if (!learningHit) {
-    impactFx(player.x, player.y - 6, '#ff6b86');
-  }
   if (hp <= 0) {
     hp = 0;
-    explodeFx(player.x, player.y, ['#e0123c', '#ff6b86', '#aeb6c6', '#8a0a26'], 1.8, '#ffd21f');
-    addRing(player.x, player.y, 120, '#ff6b86', 0.7, 4);
-    flashScreen('255, 60, 90', 0.35, 0.5);
-    playExplosionSound(2);
-    addShake(SHAKE_BOSS_DOWN, SHAKE_BOSS_DOWN_TIME);
-    dashGhosts = [];
     currentState = STATE_GAME_OVER;
     gameOverAt = performance.now();
     resetDrag();
@@ -395,12 +388,6 @@ function correctHit(data, x, y, kind) {
   var points = Math.round(10 * Math.min(combo, MAX_SCORE_MULTIPLIER) * kindScore);
   score += points;
   addFloater(x, y, '+' + points, '#5dff8a');
-  addKanjiPop(data.kanji, data.meaning, x, y + ENEMY_HEIGHT / 2, '#ffd21f');
-  if (isComboMilestone(combo)) {
-    showBanner('COMBO x' + combo, combo >= 20 ? 'UNSTOPPABLE!' : combo >= 10 ? 'ON FIRE!' : 'NICE STREAK!',
-      combo >= 20 ? '#c58bff' : combo >= 10 ? '#ff9a3c' : '#ffd21f', 1.1);
-    playComboSound(Math.floor(combo / 5));
-  }
   recordHit(data.kanji);
   noteRunKanji(data.kanji, true);
   srsRecordAnswer(true);
@@ -425,8 +412,6 @@ function correctHit(data, x, y, kind) {
     playTone(1320, 0.12, 'square', 0.06, 0.2);
   }
   if (weaponLevel() > levelBefore) {
-    addFloater(player.x, player.y - 34, WEAPON_NAMES[weaponLevel()], WEAPON_COLORS[weaponLevel()]);
-    addRing(player.x, player.y, 40, WEAPON_COLORS[weaponLevel()], 0.4, 2);
     playTone(880, 0.08, 'square', 0.06, 0.1);
     playTone(1175, 0.08, 'square', 0.06, 0.18);
     playTone(1568, 0.14, 'square', 0.06, 0.26);

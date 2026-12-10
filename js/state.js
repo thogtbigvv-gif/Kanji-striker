@@ -6,8 +6,6 @@
 var appFooter = document.getElementById('appFooter');
 var mainMenuSection = document.getElementById('mainMenuSection');
 var gameSection = document.getElementById('gameSection');
-var hangarSection = document.getElementById('hangarSection');
-var hangarButton = document.getElementById('hangarButton');
 
 var startGameButton = document.getElementById('startGameButton');
 var kanjiCollectionButton = document.getElementById('kanjiCollectionButton');
@@ -97,15 +95,6 @@ var resultsMapButton = document.getElementById('resultsMapButton');
 var hpDisplay = document.getElementById('hpDisplay');
 var scoreDisplay = document.getElementById('scoreDisplay');
 var comboDisplay = document.getElementById('comboDisplay');
-var hpBarLag = document.getElementById('hpBarLag');
-var hudHp = document.getElementById('hudHp');
-var hudCombo = document.getElementById('hudCombo');
-var resCredits = document.getElementById('resCredits');
-var resCreditsTotal = document.getElementById('resCreditsTotal');
-var resPilotLevel = document.getElementById('resPilotLevel');
-var resPilotFill = document.getElementById('resPilotFill');
-var resPilotXp = document.getElementById('resPilotXp');
-var resLevelUp = document.getElementById('resLevelUp');
 
 var canvas = document.getElementById('gameCanvas');
 var ctx = canvas.getContext('2d');
@@ -136,14 +125,11 @@ var player = {
   aimX: 0,         // finger position where it last rested (anchor of the aim lock)
   aimTimer: 0,     // seconds the finger has rested on the anchor
   fireHeld: false, // true while shooting is allowed (finger resting for at least AIM_DELAY)
-  lastPointerX: 0, // latest finger position (used to re-anchor the control after a dash)
-  bank: 0,         // -1..1: how far the ship leans into its movement (drawing only)
-  prevX: 0         // x of the previous frame (to measure the ship's speed for the lean)
+  lastPointerX: 0  // latest finger position (used to re-anchor the control after a dash)
 };
 
-var keysDown = {};            // keyboard: keys held right now (arrows / A / D move, Z / J / Enter fire)
-var keyFireHeld = false;      // true while a keyboard fire key is held
-var overlayTime = 0;          // seconds since the STAGE CLEAR / GAME OVER overlay appeared (for its animation)
+var stars = [];
+var particleLife = 0.5;       // seconds a spark lives (it fades out over this time)
 var floaters = [];            // floating texts: { x, y, text, color, life }
 var shakeTime = 0;            // seconds of screen shake left
 var shakeTotal = 0.01;        // length of the current shake (for the fade out)

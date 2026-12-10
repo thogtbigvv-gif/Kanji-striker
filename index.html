@@ -24,8 +24,6 @@
   <link rel="stylesheet" href="css/mode-select.css">
   <link rel="stylesheet" href="css/kanji-card.css">
   <link rel="stylesheet" href="css/polish.css">
-  <link rel="stylesheet" href="css/arcade.css">
-  <link rel="stylesheet" href="css/hangar.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23ffd21f%27 d=%27M7 1h2v3h2v3h2v4h-2v2H5v-2H3V7h2V4h2z%27/%3E%3Cpath fill=%27%23d4143c%27 d=%27M6 12h4v2H6z%27/%3E%3C/svg%3E">
   <script src="js/data.js" defer></script>
   <script src="js/kanji-info.js" defer></script>
@@ -34,8 +32,6 @@
   <script src="js/storage.js" defer></script>
   <script src="js/progression.js" defer></script>
   <script src="js/audio.js" defer></script>
-  <script src="js/fx.js" defer></script>
-  <script src="js/backdrop.js" defer></script>
   <script src="js/waves.js" defer></script>
   <script src="js/challenges.js" defer></script>
   <script src="js/srs.js" defer></script>
@@ -44,7 +40,6 @@
   <script src="js/endless.js" defer></script>
   <script src="js/game.js" defer></script>
   <script src="js/render.js" defer></script>
-  <script src="js/hangar.js" defer></script>
   <script src="js/input.js" defer></script>
   <script src="js/script.js" defer></script>
   <script src="js/pwa.js" defer></script>
@@ -83,10 +78,7 @@
 
         <nav id="mainMenuNav" class="menu-nav" aria-label="Main menu">
           <button id="startGameButton" class="menu-button menu-button-primary" type="button">PRESS START</button>
-          <div class="menu-row menu-row-wide">
-            <button id="galaxyMapButton" class="menu-button" type="button">GALAXY MAP</button>
-            <button id="hangarButton" class="menu-button menu-button-hangar" type="button">HANGAR<span id="hangarBadge" class="hangar-badge" hidden></span></button>
-          </div>
+          <button id="galaxyMapButton" class="menu-button" type="button">GALAXY MAP</button>
           <div class="menu-row">
             <button id="kanjiCollectionButton" class="menu-button menu-button-small" type="button">KANJI</button>
             <button id="howToButton" class="menu-button menu-button-small" type="button">HELP</button>
@@ -192,31 +184,10 @@
         <li class="how-item"><span class="how-icon">&#10039;</span><div><h3>BOMB</h3><p lang="mn">Дэлгэцийг хоёр товш. Буруу хөлгүүд бүгд устна.</p></div></li>
         <li class="how-item"><span class="how-icon">&raquo;</span><div><h3>DASH</h3><p lang="mn">Хуруугаа хурдан хажуу тийш шудр. Хөлөг түр аюулгүй болно.</p></div></li>
         <li class="how-item"><span class="how-icon">&#9670;</span><div><h3>POWER-UPS</h3><p lang="mn">Унасан капсулыг хөлгөөрөө цохиж ав.</p></div></li>
-        <li class="how-item"><span class="how-icon">&#9881;</span><div><h3>HANGAR</h3><p lang="mn">Тоглолт бүр credit өгнө. HANGAR-т хөлгөө сайжруул. Keyboard: &larr;&rarr; хөдөлгөх, Z буудах, Space dash, B bomb, P пауз.</p></div></li>
         <li class="how-item"><span class="how-icon">&infin;</span><div><h3>ENDLESS</h3><p lang="mn">Төгсгөлгүй горимд гарч ирсэн бүх хөлгийг бууд. Доор нь гарсан хөлөг тутамд HP хасагдана. Дээрх утгад таарах kanji бол bonus оноотой.</p></div></li>
       </ul>
       <div class="panel-actions">
         <button id="howBackButton" class="menu-button menu-button-primary" type="button">GOT IT</button>
-      </div>
-    </section>
-
-    <!-- HANGAR: ship upgrades bought with credits (v0.14.0) -->
-    <section id="hangarSection" class="screen screen-hangar" aria-labelledby="hangarTitle" hidden>
-      <header class="panel-header hangar-header">
-        <h2 id="hangarTitle" class="panel-title">HANGAR</h2>
-        <div class="hangar-pilot">
-          <span id="hangarLevel" class="hangar-level">PILOT LV 1</span>
-          <span id="hangarCredits" class="hangar-credits">0 CR</span>
-        </div>
-        <div class="pilot-track" aria-hidden="true"><i id="hangarXpFill"></i></div>
-        <p id="hangarXp" class="panel-summary">0 / 100 XP TO NEXT LEVEL</p>
-      </header>
-      <div class="hangar-ship" aria-hidden="true"><svg class="px"><use href="#sp-ship"/></svg></div>
-      <div id="hangarList" class="hangar-list" role="list"></div>
-      <p id="hangarMessage" class="hangar-message" role="status"></p>
-      <div class="panel-actions hangar-actions">
-        <button id="hangarRespecButton" class="menu-button menu-button-small" type="button">REFUND ALL</button>
-        <button id="hangarBackButton" class="menu-button" type="button">BACK</button>
       </div>
     </section>
 
@@ -237,16 +208,16 @@
     <!-- GAME SCREEN -->
     <section id="gameSection" class="screen screen-game" aria-label="Game screen" hidden>
       <header id="gameHud" class="game-hud" aria-label="Game status">
-        <div id="hudHp" class="hud-item hud-hp">
+        <div class="hud-item hud-hp">
           <span class="hud-label" id="hpLabel">HP</span>
           <span id="hpDisplay" class="hud-value" role="status" aria-labelledby="hpLabel">100</span>
-          <div class="hp-track" aria-hidden="true"><div id="hpBarLag" class="hp-lag"></div><div id="hpBarFill" class="hp-fill"></div></div>
+          <div class="hp-track" aria-hidden="true"><div id="hpBarFill" class="hp-fill"></div></div>
         </div>
-        <div class="hud-item hud-score">
+        <div class="hud-item">
           <span class="hud-label" id="scoreLabel">SCORE</span>
           <span id="scoreDisplay" class="hud-value" role="status" aria-labelledby="scoreLabel">0</span>
         </div>
-        <div id="hudCombo" class="hud-item hud-combo">
+        <div class="hud-item">
           <span class="hud-label" id="comboLabel">COMBO</span>
           <span id="comboDisplay" class="hud-value" role="status" aria-labelledby="comboLabel">x0</span>
         </div>
@@ -326,18 +297,6 @@
             <li class="xp-row xp-total"><span>TOTAL</span><span id="resXpTotal">+0 XP</span></li>
           </ul>
           <p id="resXpOverall" class="results-note">TOTAL XP 0</p>
-          <div class="pilot-row">
-            <span id="resPilotLevel" class="pilot-level">PILOT LV 1</span>
-            <span id="resLevelUp" class="pilot-levelup" hidden>LEVEL UP!</span>
-            <span id="resPilotXp" class="pilot-xp">0 / 100 XP</span>
-          </div>
-          <div class="pilot-track" aria-hidden="true"><i id="resPilotFill"></i></div>
-        </div>
-
-        <div class="results-block results-credits">
-          <h3 class="results-block-title">CREDITS</h3>
-          <p class="credits-line"><span id="resCredits" class="credits-earned">+0</span><span id="resCreditsTotal" class="credits-total">BALANCE 0</span></p>
-          <p class="results-note">Spend credits on ship upgrades in the HANGAR.</p>
         </div>
 
         <div class="results-block">
@@ -373,7 +332,7 @@
 
     <!-- APP FOOTER -->
     <footer id="appFooter" class="app-footer">
-      <small id="versionLabel">v0.14.0</small>
+      <small id="versionLabel">v0.12.0</small>
     </footer>
 
   </div>
