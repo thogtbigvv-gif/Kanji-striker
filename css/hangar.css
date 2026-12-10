@@ -1,0 +1,227 @@
+/* KANJI STRIKER - HANGAR screen (v0.14.0): pilot level, credits and the six ship upgrades. */
+
+.screen-hangar {
+  padding: 16px 14px 12px;
+  gap: 10px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(102, 224, 255, 0.08), transparent 60%),
+    repeating-linear-gradient(90deg, rgba(102, 224, 255, 0.04) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, rgba(102, 224, 255, 0.04) 0 1px, transparent 1px 32px);
+}
+
+.hangar-header {
+  gap: 6px;
+}
+
+.hangar-pilot {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.hangar-level {
+  color: var(--c-gold);
+}
+
+.hangar-credits {
+  font-size: 1.2rem;
+  color: #66e0ff;
+  text-shadow: 0 0 10px rgba(102, 224, 255, 0.5);
+}
+
+.hangar-header .pilot-track {
+  width: 100%;
+  margin-top: 0;
+}
+
+.hangar-ship {
+  display: flex;
+  justify-content: center;
+  height: 44px;
+}
+
+.hangar-ship .px {
+  width: 44px;
+  height: 40px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 10px rgba(255, 120, 60, 0.5));
+  animation: hangarHover 2.4s ease-in-out infinite;
+}
+
+@keyframes hangarHover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.hangar-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: 2px;
+}
+
+.upgrade-row {
+  --up-color: var(--c-gold);
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 8px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
+  border: 2px solid #26263a;
+  border-left: 4px solid var(--up-color);
+}
+
+.upgrade-row.is-max {
+  border-color: #3a3424;
+  border-left-color: var(--up-color);
+  background: linear-gradient(90deg, rgba(255, 210, 31, 0.08), rgba(255, 210, 31, 0.01));
+}
+
+.upgrade-row.is-bought {
+  animation: rowBought 0.6s ease-out;
+}
+
+@keyframes rowBought {
+  from { background-color: rgba(255, 255, 255, 0.35); transform: scale(1.02); }
+  to { background-color: transparent; transform: scale(1); }
+}
+
+.upgrade-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  font-weight: bold;
+  font-size: 0.85rem;
+  color: #000;
+  background-color: var(--up-color);
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.3), inset 3px 3px 0 rgba(255, 255, 255, 0.35);
+}
+
+.upgrade-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.upgrade-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upgrade-name {
+  font-size: 0.88rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+  color: #ffffff;
+}
+
+.upgrade-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.upgrade-pips i {
+  width: 8px;
+  height: 8px;
+  background-color: #2a2a3e;
+  border: 1px solid #44445e;
+}
+
+.upgrade-pips i.is-on {
+  background-color: var(--up-color);
+  border-color: var(--up-color);
+  box-shadow: 0 0 6px var(--up-color);
+}
+
+.upgrade-desc {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--c-muted);
+}
+
+.upgrade-stat {
+  font-size: 0.72rem;
+  color: var(--up-color);
+  letter-spacing: 0.5px;
+}
+
+.upgrade-buy {
+  min-width: 70px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #66e0ff;
+  background-color: #0d1a22;
+  border: 2px solid #2f6f88;
+  box-shadow: 0 3px 0 #153848;
+  cursor: pointer;
+}
+
+.upgrade-buy.is-ready {
+  color: #000;
+  background-color: #5dff8a;
+  border-color: #b8ffcc;
+  box-shadow: 0 3px 0 #1f7a3a;
+}
+
+.upgrade-buy:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.upgrade-buy:disabled {
+  color: var(--c-faint, #6c6c84);
+  background-color: transparent;
+  border-color: #33334a;
+  box-shadow: none;
+  cursor: default;
+}
+
+.hangar-message {
+  min-height: 1.3em;
+  font-size: 0.75rem;
+  text-align: center;
+  color: #5dff8a;
+}
+
+.hangar-message.is-error {
+  color: var(--c-pink);
+}
+
+.hangar-actions {
+  gap: 10px;
+}
+
+.hangar-actions .menu-button-small {
+  max-width: 130px;
+}
+
+@media (max-height: 640px) {
+  .hangar-ship {
+    display: none;
+  }
+  .upgrade-desc {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hangar-ship .px,
+  .upgrade-row.is-bought {
+    animation: none;
+  }
+}

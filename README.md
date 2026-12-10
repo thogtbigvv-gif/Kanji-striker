@@ -14,13 +14,15 @@
 - **Campaign:** 5 galaxies (JLPT N5 → N1), each with 5 stages: New Kanji, Review Run, Big Waves, Hard Fight and Boss Gate. Progress is saved by stage.
 - **Wave system:** Every stage is played in waves (introduction, formation attack, mixed attack, final wave).
 - **Enemy types:** Normal, fast, big (armored), and splitting ships.
-- **Boss fights:** The Boss Gate stage ends with a boss that shoots back while kanji ships keep coming.
+- **Boss fights:** The Boss Gate stage ends with the **ONI SENTINEL** mothership: a warning siren, three phases with their own attacks (fan shots, a sweeping volley, a telegraphed laser), a phase break, and a chain-explosion death. Kanji ships keep coming during the fight.
 - **Power-up capsules:** Shield (S), Slow time (T), Repair (R), Power (P) and Bomb (B). Fly into a capsule to collect it.
 - **Bombs:** Double tap the screen (or press `B`) to destroy every wrong ship and enemy bullet. The correct kanji ship survives, so you still have to answer.
 - **Dash:** Flick your finger sideways (or press `Space` / `Shift`) to dash. The ship is a ghost during the dash. Cooldown 1.2 s.
 - **Stage results screen:** Score, accuracy, best combo, XP, 1–3 stars and a kanji learning summary (new, correct, incorrect, needs review).
 - **Kanji collection and kanji cards (v0.11.0):** See which kanji you have discovered. Tap a collected kanji to open its **kanji card**: meaning, on / kun readings, common words, example sentences and the review state (mastery bar, next review time) of every question type. PREV / NEXT move through the collected kanji.
-- **Sound effects:** Simple generated beeps (no audio files). Can be turned off in Settings.
+- **Hangar (v0.14.0):** Spend the credits you earn on six ship upgrades (hull, deflector, engines, plasma core, autoloader, bomb bay). Higher upgrade levels need a higher pilot level. REFUND ALL gives every credit back.
+- **Arcade feel (v0.14.0):** Explosions with debris, smoke and shock rings, hit-stop on kills, muzzle flashes, kanji pop-ups, combo banners, a layered parallax space backdrop that changes per wave, and an animated HUD. All extra motion is reduced when the device asks for reduced motion.
+- **Sound effects:** Generated sounds (no audio files): shots, explosions, armor hits, dash, power-ups, boss siren and laser. Can be turned off in Settings.
 - **Two game modes (v0.7.0):** PRESS START opens a mode screen. **CAMPAIGN** is the galaxy stage game. **ENDLESS** never stops: every ship that appears can be shot down for points, the waves get harder, and every 5th wave is a boss.
 - **Mobile-first design:** Optimized for portrait smartphone browsers with responsive Canvas rendering.
 - **Zero dependencies:** Pure **HTML5, CSS3 and Vanilla JavaScript**. No frameworks, no npm, no build tools.
@@ -33,10 +35,11 @@
 
 | Action | Touch / mouse | Keyboard |
 | --- | --- | --- |
-| Move ship | Drag your finger or mouse | `←` / `→` |
-| Shoot | Hold still for a moment | Hold the mouse button still (the keyboard only moves the ship) |
+| Move ship | Drag your finger or mouse | Hold `←` / `→` (or `A` / `D`) |
+| Shoot | Hold still for a moment | Hold `Z`, `J` or `Enter` (or hold the mouse button still) |
 | Bomb | Double tap | `B` |
 | Dash | Flick sideways | `Space` / `Shift` |
+| Pause | PAUSE button | `P` / `Esc` |
 
 ---
 
@@ -57,9 +60,12 @@ Kanji-striker/
 │   ├── results.css       # Stage results screen
 │   ├── galaxy.css        # Galaxy map
 │   ├── mode-select.css   # CAMPAIGN / ENDLESS screen
-│   └── kanji-card.css    # Kanji card
+│   ├── kanji-card.css    # Kanji card
+│   ├── polish.css        # UX/UI polish layer (v0.13.0)
+│   ├── arcade.css        # Arcade HUD, hangar menu button, pilot/credits results (v0.14.0)
+│   └── hangar.css        # HANGAR screen (v0.14.0)
 ├── manifest.webmanifest  # App name, colours and icons (install as an app)
-├── sw.js             # Service worker: offline play and install (v0.11.2)
+├── sw.js             # Service worker: offline play and install. Must stay in the project root (v0.14.0 moved it out of js/)
 ├── icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png   # App icons (project root)
 └── js/
     ├── data.js       # Kanji list (meaning, readings, vocabulary, example sentences, JLPT), worlds and stages
@@ -70,28 +76,31 @@ Kanji-striker/
     ├── state.js      # Page elements and game variables
     ├── storage.js    # localStorage: best score, kanji progress, campaign progress
     ├── progression.js # Player level, progression save, credit API, combat stats
-    ├── audio.js      # Sound effects
+    ├── audio.js      # Sound effects (tones and filtered noise)
+    ├── fx.js         # Particles, explosions, rings, hit-stop, screen flash, kanji pops, banners, sprite cache (v0.14.0)
+    ├── backdrop.js   # Parallax space backdrop: nebula, planet, star layers (v0.14.0)
     ├── waves.js      # Wave system, stage plan, stage complete
     ├── enemies.js    # Questions, enemy spawning, damage and answer rules
     ├── arcade.js     # Enemy fire, boss, bombs, power-up capsules
     ├── endless.js    # Endless mode: wave generator, kill rules, start
     ├── game.js       # Start / pause / menu, gameplay update, game loop
     ├── render.js     # Screens, HUD, canvas size, drawing
+    ├── hangar.js     # HANGAR screen: buy and refund upgrades (v0.14.0)
     ├── input.js      # Touch / mouse / keyboard, buttons, window events
     ├── script.js     # Startup
     └── pwa.js        # Service worker registration and the INSTALL APP button (v0.11.2)
 ```
 
-The stylesheets are plain `<link>` files. **The load order in `index.html` matters** (later rules override earlier ones of the same strength): `base → buttons → menu → menu-attract → game → panels → how-to → results → galaxy → mode-select → kanji-card`. To change a colour, edit `:root` in `css/base.css`.
+The stylesheets are plain `<link>` files. **The load order in `index.html` matters** (later rules override earlier ones of the same strength): `base → buttons → menu → menu-attract → game → panels → how-to → results → galaxy → mode-select → kanji-card → polish → arcade → hangar`. To change a colour, edit `:root` in `css/base.css`.
 
-The scripts are plain `<script>` files (not ES modules) that share global variables, so **the load order in `index.html` matters**. Keep it exactly as listed above: `data → config → state → storage → progression → audio → waves → enemies → arcade → endless → game → render → input → script`.
+The scripts are plain `<script>` files (not ES modules) that share global variables, so **the load order in `index.html` matters**. Keep it exactly as listed above: `data → kanji-info → config → state → storage → progression → audio → fx → backdrop → waves → challenges → srs → enemies → arcade → endless → game → render → hangar → input → script → pwa`.
 
 ---
 
 ## ▶️ How to Run
 
 1. Download or clone the repository.
-2. Open `index.html` in a browser. No server or install is needed.
+2. Open `index.html` in a browser. No install is needed. Offline play and INSTALL APP need the page to be served over http(s), for example `python3 -m http.server` in the project folder and then `http://localhost:8000`.
 3. For the best experience, open it on a phone in portrait mode.
 
 ---
@@ -106,8 +115,12 @@ Progress is stored in the browser with `localStorage`. These keys must never be 
 - `kanjiStrikerCampaign`
 - `kanjiStrikerXp`
 - `kanjiStrikerEndlessBest` (added in v0.7.0)
+- `kanjiStrikerHelpSeen` (HOW TO PLAY was shown once)
+- `kanjiStrikerLearning` (review / SRS data)
+- `kanjiStrikerProgressionV1` (credits and ship upgrades)
+- `kanjiStrikerCampaignCorrupt`, `kanjiStrikerLearningCorrupt`, `kanjiStrikerProgressionV1Corrupt` (backup copies kept if a save could not be read)
 
-Settings → **RESET PROGRESS** clears all saved data.
+Settings → **RESET PROGRESS** clears all saved progress (credits and upgrades included). The sound setting is kept.
 
 ---
 
@@ -164,6 +177,20 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ---
 
+### v0.14.0 – Arcade evolution
+
+- **Fix (offline / install):** the service worker file was in `js/` but was registered as `sw.js` from the page, so it was never found and offline play did not work. It is now `sw.js` in the project root.
+- **Fix:** the dash cooldown ring used the base cooldown, not the one changed by the ENGINES upgrade.
+- **Hangar:** new HANGAR screen (menu button with credit balance and an `UP!` badge when something is affordable). Credits and upgrades existed in the game logic since v0.10.0 but had no screen. The results screen now shows credits earned, the balance, the pilot level bar and LEVEL UP.
+- **Keyboard:** holding an arrow key now moves the ship smoothly, and the ship can shoot from the keyboard (`Z` / `J` / `Enter`). `P` / `Esc` pause.
+- **Combat feel:** explosions with debris, smoke, embers and shock rings; a short hit-stop on kills, phase changes and the boss's fall; muzzle flash; armor hits spark; wrong hits show the kanji you shot and its meaning; combo milestones (5, 10, 15, 20, 30…) show a banner; "COMBO LOST" when a big combo breaks.
+- **Enemies:** big ships fire a twin spread, fast ships fire aimed shots and make one telegraphed sideways jink, damaged big ships smoke, guns glow while they charge. Ships are drawn as armored plates with engines instead of a box.
+- **Boss:** new 23×13 ONI SENTINEL sprite with three colour phases, HP 150, a warning siren and hazard banner, phase 2 sweep volley, phase 3 telegraphed laser (dodge it or break it with a bomb), a pause between phases, a named HP bar with phase marks and a chain-explosion death.
+- **Visuals:** layered parallax backdrop (dithered nebula, pixel planet, three star layers) with a theme per wave and a red theme for the boss; warp streaks between waves; ship banks and has engine flames; lock-on reticle on the target; animated HUD (HP lag trail, score roll-up, combo tiers); new stage clear and game over screens.
+- **Sound:** shot, explosion (3 sizes), armor, dash, combo, power-up, bomb, boss siren and laser sounds, made from tones and filtered noise.
+- **Performance:** sprites are drawn once into a cache; particles, floaters and dash ghosts are removed without `splice`; a particle budget keeps busy moments smooth.
+- **New files:** `js/fx.js`, `js/backdrop.js`, `js/hangar.js`, `css/arcade.css`, `css/hangar.css`. Moved: `js/sw.js` → `sw.js`. Saved data keys are unchanged; existing saves load as before.
+
 ### v0.12.0 – Galaxy map
 
 - The GALAXY MAP is now a real map. Each world has a header with its own planet (a lit ball with a tilted ring), its JLPT level and a star meter. A world with kanji data shows its five stages as round **nodes on a winding dotted path** instead of a list.
@@ -218,7 +245,6 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 - **Fix:** RESET PROGRESS now also clears the review (SRS) data.
 - **Fix:** a locked stage opened with `?stage=` no longer pays credits.
 - **Fix:** adaptive difficulty counts a question once (the first result), not every wrong shot.
-- See `AUDIT.md` for the full list, including open items.
 
 ---
 
@@ -263,4 +289,4 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ## 📌 Version
 
-Current version: **v0.12.0** (shown in the footer of the menu).
+Current version: **v0.14.0** (shown in the footer of the menu).

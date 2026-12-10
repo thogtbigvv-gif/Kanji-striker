@@ -142,37 +142,44 @@ var STAGE_FIRE = { 1: 0, 2: 0.2, 3: 0.3, 4: 0.4, 5: 0.3 };
 
 // Boss (the Boss Gate stage, stage 5 of every world): a boss fight is the last wave. Kanji ships keep coming
 // while the boss shoots. Damage: a correct answer = BOSS_ANSWER_DAMAGE, one bullet = BOSS_SHOT_DAMAGE, bomb = BOMB_BOSS_DAMAGE.
-var BOSS_PIXEL = 6;
-var BOSS_HP = 120;
+var BOSS_PIXEL = 5;
+var BOSS_HP = 150;
 var BOSS_ANSWER_DAMAGE = 10;
 var BOSS_SHOT_DAMAGE = 0.25;
 var BOSS_DEFEAT_BONUS = 1000;
-var BOSS_REST_Y = 70;           // top of the boss when it is in position
-var BOSS_ENTER_SPEED = 80;      // pixels per second while it flies in
-var BOSS_DYING_TIME = 1.4;      // seconds of explosions before the stage is complete
-var BOSS_FIRE_INTERVAL = [2.2, 1.9, 1.5]; // seconds between volleys in phase 1 / 2 / 3
-var BOSS_SWAY_SPEED = [0.7, 1.0, 1.35];   // sideways speed (radians per second) in phase 1 / 2 / 3
+var BOSS_REST_Y = 64;           // top of the boss when it is in position
+var BOSS_ENTER_SPEED = 70;      // pixels per second while it flies in
+var BOSS_DYING_TIME = 1.8;      // seconds of chain explosions before the stage is complete
+var BOSS_FIRE_INTERVAL = [2.2, 1.9, 1.6]; // seconds between attacks in phase 1 / 2 / 3
+var BOSS_SWAY_SPEED = [0.7, 1.0, 1.3];    // sideways speed (radians per second) in phase 1 / 2 / 3
 var BOSS_WAVE_SPEED = 70;       // speed of the kanji ships during the boss fight (slower: you also have to dodge)
-var BOSS_FIRST_GROUP_DELAY = 2.2;
+var BOSS_FIRST_GROUP_DELAY = 2.6;
+// The ONI SENTINEL mothership (v0.14.0): bridge dome on top, glowing core (C) in the middle, two armoured
+// wings with cannons (G / Y) pointing down. 23 x 13 pixels, symmetric.
 var BOSS_PIXELS = [
-  'R.....RRR.....R',
-  'RR...RRRRR...RR',
-  'RRRRRRRRRRRRRRR',
-  'RRDRRWRRRWRRDRR',
-  'RRDDRRRRRRRDDRR',
-  '.RRRRRDDDRRRRR.',
-  '..RRRR...RRRR..',
-  '...RR.....RR...',
-  '...D.......D...'
+  '.........GGGGG.........',
+  '........GLLLLLG........',
+  '.......GLLWWWLLG.......',
+  '..D...GRRLLLLLRRG...D..',
+  '.DRD..GRRRRRRRRRG..DRD.',
+  'DRRRDGRRDDDCDDDRRGDRRRD',
+  'DRLRRRRDDCCWCCDDRRRRLRD',
+  'DRRRRRRDDCCCCCDDRRRRRRD',
+  '.DRRRDRRRDDDDDRRRDRRRD.',
+  '..GRD.DRRDRRRDRRD.DRG..',
+  '..GD...DRDRDRDRD...DG..',
+  '..Y.....DGGDGGD.....Y..',
+  '.........Y...Y.........'
 ];
 var BOSS_W = BOSS_PIXELS[0].length * BOSS_PIXEL;
 var BOSS_H = BOSS_PIXELS.length * BOSS_PIXEL;
+var BOSS_CANNON_X = [-9, 9];    // wing cannons: pixel columns from the centre (the laser comes from here)
 var BOSS_COLORS = [
-  { R: '#9b6bff', D: '#4b2a9a', W: '#ffffff' },   // phase 1
-  { R: '#ff7a1f', D: '#8a3a0a', W: '#ffe36b' },   // phase 2
-  { R: '#ff4d6d', D: '#8a0a26', W: '#ffffff' }    // phase 3
+  { R: '#9b6bff', D: '#4b2a9a', L: '#cbb0ff', W: '#ffffff', C: '#ff4df0', G: '#8a93a8', Y: '#ffd21f' },   // phase 1
+  { R: '#ff7a1f', D: '#8a3a0a', L: '#ffc08a', W: '#ffe36b', C: '#ffe36b', G: '#9a8a7a', Y: '#ffffff' },   // phase 2
+  { R: '#ff4d6d', D: '#7a0a26', L: '#ff9db0', W: '#ffffff', C: '#ffffff', G: '#6a5a66', Y: '#ff2d55' }    // phase 3
 ];
-var BOSS_FLASH_COLORS = { R: '#ffffff', D: '#cfd6e6', W: '#ffffff' };
+var BOSS_FLASH_COLORS = { R: '#ffffff', D: '#cfd6e6', L: '#ffffff', W: '#ffffff', C: '#ffffff', G: '#ffffff', Y: '#ffffff' };
 
 // Score bonuses (added to the score when the wave / stage is cleared)
 var WAVE_CLEAR_BONUS = 200;    // every cleared wave
@@ -309,7 +316,7 @@ var RESCUE_DELAY = 0.8;      // a missed correct target comes back after this ma
 var STAGE_COMPLETE_EVENT = 'kanjiStriker:stageComplete';
 
 // Stage result screen: stars and XP
-var STAGE_RESULTS_DELAY = 1.3; // seconds the STAGE COMPLETE text stays on the canvas before the results screen opens
+var STAGE_RESULTS_DELAY = 2.4; // seconds the STAGE CLEAR celebration (stars appear one by one) stays on the canvas before the results screen opens
 var STAR_2_ACCURACY = 70;      // 2 stars: accuracy at least this many percent
 var STAR_3_ACCURACY = 90;      // 3 stars: accuracy at least this many percent ...
 var STAR_3_MIN_HP = 50;        // ... and at least this much HP left
@@ -533,3 +540,35 @@ var CREDITS_FIRST_CLEAR = 60;      // extra, only the first time a stage is clea
 var CREDITS_BOSS_CLEAR = 50;       // extra for clearing a boss stage
 var ENDLESS_CREDIT_SCORE_DIV = 150; // endless: 1 credit per this many points ...
 var ENDLESS_CREDIT_CAP = 120;      // ... at most this many (on top of the answer credits)
+
+// ---------- Arcade evolution (v0.14.0): game feel, effects, enemy identity, boss attacks ----------
+// Hit-stop: the whole battle freezes for a few hundredths of a second when something important is hit,
+// so a hit is FELT (a standard arcade trick). Effects and the HUD keep drawing.
+var HITSTOP_KILL = 0.035;       // correct kanji destroyed
+var HITSTOP_PHASE = 0.12;       // boss changes phase
+var HITSTOP_BOSS_DOWN = 0.18;   // boss destroyed
+var COMBO_MILESTONES = [5, 10, 15, 20, 30, 40, 50]; // combo values that get a big on-screen callout (then every 25)
+var KEY_MOVE_SPEED = 430;       // px/s the ship moves while an arrow key (or A / D) is held
+var SHOT_SOUND_GAP = 0.09;      // seconds: the player's shot sound plays at most this often (quiet, never tiring)
+var PARTICLE_BUDGET_SOFT = 0.65; // above this share of MAX_PARTICLES, explosions use fewer pieces
+
+// Fast ships JINK: once they reach FAST_JINK_Y of the screen they flash, then throw themselves sideways.
+var FAST_JINK_Y = 0.24;          // share of the screen height where the jink happens
+var FAST_JINK_WARN = 0.28;       // seconds of warning flash before the jink
+var FAST_JINK_TIME = 0.22;       // seconds the sideways move lasts
+var FAST_JINK_DIST = 64;         // pixels moved sideways
+// Kind-specific guns: big ships fire a twin spread, fast ships a shot aimed at the player, normal ships straight down
+var BIG_SHOT_SPREAD = 42;        // sideways speed of each half of the twin shot
+var FAST_SHOT_MAX_VX = 110;      // the aimed shot never flies more sideways than this (always dodgeable)
+var GUN_CHARGE_TIME = 0.45;      // seconds a gun visibly charges before it fires
+
+// Boss attacks (on top of the volleys in BOSS_FIRE_INTERVAL)
+var BOSS_SWEEP_COUNT = 7;        // phase 2+: a stream of bullets that sweeps across the screen
+var BOSS_SWEEP_GAP = 0.09;       // seconds between two bullets of the sweep
+var BOSS_LASER_EVERY = 3;        // phase 3: every 3rd attack is a laser
+var BOSS_LASER_WARN = 1.1;       // seconds the red warning line is shown before the beam (always enough to move away)
+var BOSS_LASER_TIME = 0.55;      // seconds the beam burns
+var BOSS_LASER_WIDTH = 18;       // pixels
+var BOSS_PHASE_PAUSE = 1.2;      // seconds the boss stops attacking while it changes phase (its bullets are cleared)
+var BOSS_NAME = 'ONI SENTINEL';
+var BOSS_GLYPH = '鬼';       // 鬼 shown on the boss health bar

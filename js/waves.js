@@ -385,6 +385,10 @@ function beginWave(index) {
   waveState.pathRollIndex = -1;
   waveState.pathRoll = null;
   waveState.pathWait = 0;
+  if (index > 0) {
+    setBackdropTheme(pickBackdropTheme());
+    backdropWarp(0.8); // the stars stretch for a moment: the squadron moves on to the next wave
+  }
   playWaveSound();
 }
 
@@ -522,8 +526,14 @@ function awardWaveBonus(isLastWave) {
   }
   score += bonus;
   bonusScore += bonus;
-  showToast((isLastWave ? 'STAGE CLEAR' : 'WAVE CLEAR') + (perfect ? '  PERFECT' : '') + '   +' + bonus + (waveHeal > 0 ? '   +' + waveHeal + ' HP' : ''),
-    perfect ? '#ffd21f' : '#5dff8a');
+  if (!isLastWave) {
+    showBanner(perfect ? 'PERFECT WAVE' : 'WAVE CLEAR', '+' + bonus + (waveHeal > 0 ? '   +' + waveHeal + ' HP' : ''),
+      perfect ? '#ffd21f' : '#5dff8a', 1.3);
+    playTone(784, 0.08, 'square', 0.05);
+    playTone(1047, 0.16, 'square', 0.05, 0.08);
+  } else {
+    showToast('STAGE CLEAR' + (perfect ? '  PERFECT' : '') + '   +' + bonus, perfect ? '#ffd21f' : '#5dff8a');
+  }
   updateHud();
 }
 
