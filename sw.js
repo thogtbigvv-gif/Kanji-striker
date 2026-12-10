@@ -1,6 +1,7 @@
 'use strict';
 
-// KANJI STRIKER service worker (v0.12.0)
+// KANJI STRIKER service worker (v0.14.0). It must live in the project ROOT (next to index.html):
+// a service worker only controls pages inside its own folder.
 // 1. The whole game is saved on the phone at the first visit, so it opens with no internet.
 // 2. It makes the game installable (Add to Home Screen / Install app).
 // 3. Updates: a file is served from the saved copy at once and refreshed from the network in the
@@ -8,7 +9,7 @@
 // Your progress is NOT stored here (it lives in localStorage), so an update never touches it.
 // When you add or rename a file, add it to APP_FILES and change the number in CACHE_NAME.
 
-var CACHE_NAME = 'kanji-striker-v0.13.0';
+var CACHE_NAME = 'kanji-striker-v0.14.0';
 
 var APP_FILES = [
   './',
@@ -26,6 +27,8 @@ var APP_FILES = [
   'css/mode-select.css',
   'css/kanji-card.css',
   'css/polish.css',
+  'css/arcade.css',
+  'css/hangar.css',
   'js/data.js',
   'js/kanji-info.js',
   'js/config.js',
@@ -33,6 +36,8 @@ var APP_FILES = [
   'js/storage.js',
   'js/progression.js',
   'js/audio.js',
+  'js/fx.js',
+  'js/backdrop.js',
   'js/waves.js',
   'js/challenges.js',
   'js/srs.js',
@@ -41,6 +46,7 @@ var APP_FILES = [
   'js/endless.js',
   'js/game.js',
   'js/render.js',
+  'js/hangar.js',
   'js/input.js',
   'js/script.js',
   'js/pwa.js',

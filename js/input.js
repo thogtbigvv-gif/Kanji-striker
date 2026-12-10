@@ -165,24 +165,55 @@ function lockPageScroll() {
   }
 }
 
-// Keyboard (for computers)
+// Keyboard (for computers): hold arrows / A / D to move, hold Z / J / Enter to fire,
+// Space / Shift = dash (direction of the last move key), B = bomb, P / Esc = pause
+var MOVE_KEYS = { ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', a: 'a', A: 'a', d: 'd', D: 'd' };
+var FIRE_KEYS = { z: true, Z: true, j: true, J: true, Enter: true };
+
+function clearKeys() {
+  keysDown = {};
+  keyFireHeld = false;
+}
+
 window.addEventListener('keydown', function (event) {
+  if (gameSection.hidden) {
+    return;
+  }
+  if ((event.key === 'p' || event.key === 'P' || event.key === 'Escape') && !event.repeat) {
+    togglePause();
+    event.preventDefault();
+    return;
+  }
   if (currentState !== STATE_PLAYING) {
     return;
   }
-  if (event.key === 'ArrowLeft') {
-    lastKeyDir = -1;
-    player.targetX = clampX(player.targetX - 40);
-  } else if (event.key === 'ArrowRight') {
-    lastKeyDir = 1;
-    player.targetX = clampX(player.targetX + 40);
-  } else if (event.key === ' ' || event.key === 'Shift') {
-    startDash(lastKeyDir); // keyboard dash: in the direction of the last arrow key
+  var move = MOVE_KEYS[event.key];
+  if (move) {
+    keysDown[move] = true;
+    lastKeyDir = move === 'ArrowLeft' || move === 'a' ? -1 : 1;
     event.preventDefault();
-  } else if (event.key === 'b' || event.key === 'B') {
+  } else if (FIRE_KEYS[event.key]) {
+    keyFireHeld = true;
+    event.preventDefault();
+  } else if (event.key === ' ' || event.key === 'Shift') {
+    if (!event.repeat) {
+      startDash(lastKeyDir); // keyboard dash: in the direction of the last arrow key
+    }
+    event.preventDefault();
+  } else if ((event.key === 'b' || event.key === 'B') && !event.repeat) {
     useBomb();
   }
 });
+
+window.addEventListener('keyup', function (event) {
+  var move = MOVE_KEYS[event.key];
+  if (move) {
+    keysDown[move] = false;
+  } else if (FIRE_KEYS[event.key]) {
+    keyFireHeld = false;
+  }
+});
+window.addEventListener('blur', clearKeys);
 
 // ---------- Buttons ----------
 // PLAY goes straight into the next stage (the very first time the help screen comes first)
@@ -349,6 +380,7 @@ if (typeof window.ResizeObserver === 'function') {
 // Pause automatically when the page is hidden
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) {
+    clearKeys();
     pauseGame();
   }
 });

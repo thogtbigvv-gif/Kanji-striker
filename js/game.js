@@ -3,6 +3,7 @@
    Load after arcade.js. */
 
 // ---------- Game control ----------
+var runStartLevel = 1; // player level when the run started
 // Pause button text and its screen-reader label
 function setPauseButton(paused) {
   pauseButton.textContent = paused ? 'RESUME' : 'PAUSE';
@@ -56,6 +57,9 @@ function resetBattlefield() {
   dashDir = 0;
   dashGhosts = [];
   flickTrail = [];
+  clearFx();
+  aimEnemy = null;
+  overlayTime = 0;
 }
 
 // Remembers how many times every kanji was answered correctly before this run (to find the NEW kanji afterwards)
@@ -82,6 +86,7 @@ function beginRun() {
   rescueTimer = -1;
 
   combatStats = getCombatStats(); // the run's combat numbers are fixed here (see progression.js)
+  runStartLevel = getPlayerLevel(); // the results screen shows a LEVEL UP when this changes
   hp = combatStats.maxHp;
   score = 0;
   combo = 0;
@@ -121,6 +126,10 @@ function beginRun() {
 
   player.isDragging = false;
   player.pointerId = null;
+  player.bank = 0;
+  player.prevX = player.x;
+  setBackdropTheme(pickBackdropTheme());
+  backdropWarp(1);
   beginWave(0);
   startLoop();
 }
@@ -156,6 +165,8 @@ function leaveStage() {
     commitBestScore();
   }
   currentState = STATE_MENU;
+  keysDown = {};
+  keyFireHeld = false;
   stopLoop();
 }
 
@@ -177,6 +188,8 @@ function pauseGame() {
   }
   currentState = STATE_PAUSED;
   resetDrag();
+  keysDown = {};
+  keyFireHeld = false;
   setPauseButton(true);
 }
 
@@ -275,17 +288,21 @@ function separatedY(enemy, index, wantedY) {
 // can never shoot faster than FIRE_INTERVAL.
 function fireWeapon(dt) {
   updateFireControl(dt);
-  if (player.isDragging && player.fireHeld) {
+  // Keyboard: holding Z / J / Enter fires (the keyboard has no "resting finger")
+  if ((player.isDragging && player.fireHeld) || keyFireHeld) {
     fireTimer -= dt;
     if (fireTimer <= 0) {
-      fireTimer += combatStats.fireInterval;
+      fireTimer = Math.max(0, fireTimer + combatStats.fireInterval);
       var startY = player.y - SHIP_HEIGHT / 2;
       var level = weaponLevel();
+      var color = WEAPON_COLORS[level] || '#ffd21f';
       for (var n = 0; n < level; n++) {
         var offset = (n - (level - 1) / 2) * BULLET_SPREAD; // bullets side by side, centred on the ship
-        bullets.push({ x: player.x + offset, y: startY, prevY: startY, qid: questionSerial, dead: false });
+        bullets.push({ x: player.x + offset, y: startY, prevY: startY, qid: questionSerial, dead: false, color: color });
         runStats.shotsFired += 1;
       }
+      muzzleTimer = 0.06;
+      playShotSound(level);
     }
   } else if (fireTimer > 0) {
     fireTimer = Math.max(0, fireTimer - dt);
@@ -304,9 +321,81 @@ function moveBullets(dt) {
 }
 
 // Moves one enemy: hit flash, sideways path (sway / zigzag / circle / fly-in / drift) and the fall
+// Fast ships jink: at FAST_JINK_Y they flash a warning, then throw themselves sideways into free space.
+// Returns the sideways x the jink wants this frame (or null when no jink is running).
+function updateJink(enemy, dt, speedFactor) {
+  if (enemy.kind !== 'fast' || enemy.path !== '' || enemy.entering) {
+    return;
+  }
+  if (!enemy.jinkDone && enemy.jinkWarn <= 0 && enemy.y > viewHeight * FAST_JINK_Y) {
+    enemy.jinkDone = true;
+    var dir = enemy.x < viewWidth / 2 ? 1 : -1;
+    if (Math.random() < 0.35) {
+      dir = -dir;
+    }
+    var margin = enemy.w / 2 + 6 + Math.abs(enemy.swayAmp);
+    for (var attempt = 0; attempt < 2; attempt++) {
+      var to = enemy.baseX + dir * FAST_JINK_DIST;
+      if (to >= margin && to <= viewWidth - margin && jinkRoom(enemy, to)) {
+        enemy.jinkDir = dir;
+        enemy.jinkFrom = enemy.baseX;
+        enemy.jinkTo = to;
+        enemy.jinkWarn = FAST_JINK_WARN;
+        enemy.jinkTime = 0;
+        playTone(900, 0.08, 'square', 0.025, 0, 1400);
+        return;
+      }
+      dir = -dir;
+    }
+    return;
+  }
+  if (enemy.jinkWarn > 0) {
+    enemy.jinkWarn -= dt * speedFactor;
+    if (enemy.jinkWarn <= 0) {
+      enemy.jinkWarn = 0;
+      enemy.jinkTime = FAST_JINK_TIME;
+    }
+    return;
+  }
+  if (enemy.jinkTime > 0) {
+    enemy.jinkTime = Math.max(0, enemy.jinkTime - dt * speedFactor);
+    var t = 1 - enemy.jinkTime / FAST_JINK_TIME;
+    var ease = 1 - (1 - t) * (1 - t);
+    enemy.baseX = enemy.jinkFrom + (enemy.jinkTo - enemy.jinkFrom) * ease;
+    if (enemy.swayAmp === 0) {
+      enemy.x = enemy.baseX;
+    }
+    if (Math.random() < 0.6) {
+      addParticle('spark', enemy.x - (enemy.jinkDir || 1) * enemy.w / 2, enemy.y + enemy.h / 2,
+        -(enemy.jinkDir || 1) * 120, (Math.random() - 0.5) * 30, 0.2, '#ffb36b', 2, 3, 0);
+    }
+  }
+}
+
+// No other ship stands near the spot a jinking ship wants to move to
+function jinkRoom(enemy, toX) {
+  for (var i = 0; i < enemies.length; i++) {
+    var other = enemies[i];
+    if (other === enemy || other.dead) {
+      continue;
+    }
+    if (Math.abs(other.x - toX) < (other.w + enemy.w) / 2 + 6 && Math.abs(other.y - enemy.y) < Math.max(other.h, enemy.h) + 40) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function moveEnemy(enemy, index, dt, scale, speedFactor) {
   if (enemy.hitFlash > 0) {
     enemy.hitFlash -= dt;
+  }
+  updateJink(enemy, dt, speedFactor);
+  // A cracked armoured ship trails smoke
+  var kindDef = ENEMY_KINDS[enemy.kind];
+  if (kindDef && kindDef.armor > 1 && enemy.armor < kindDef.armor && Math.random() < dt * 10) {
+    addParticle('smoke', enemy.x + (Math.random() - 0.5) * enemy.w * 0.6, enemy.y + enemy.h * 0.4,
+      (Math.random() - 0.5) * 12, -20, 0.6, '#5a5470', 4, 1, 0);
   }
   if (enemy.swayAmp !== 0) {
     enemy.age += dt * speedFactor; // the SLOW power-up slows the sideways motion too
@@ -387,7 +476,8 @@ function updateEnemies(dt, scale, speedFactor) {
     if (hitsPlayer(enemy)) {
       var crashedTarget = isActiveTarget(enemy);
       enemy.dead = true;
-      burst(enemy.x, enemy.y + enemy.h / 2, '#ff6b86');
+      explodeEnemyFx(enemy, '#ff6b86');
+      playExplosionSound(1);
       if (crashedTarget) {
         targetMissed(TARGET_CRASH_DAMAGE);
       } else {
@@ -460,6 +550,9 @@ function resolveBulletHits() {
           b.y <= boss.y + BOSS_H && b.prevY >= boss.y) {
         b.dead = true;
         runStats.shotsHit += 1;
+        if (Math.random() < 0.5) {
+          impactFx(b.x, Math.max(boss.y + BOSS_H * 0.4, b.y), BOSS_COLORS[boss.phase - 1].L);
+        }
         damageBoss(BOSS_SHOT_DAMAGE * combatStats.weaponDamage, false);
       }
       continue;
@@ -467,29 +560,38 @@ function resolveBulletHits() {
 
     b.dead = true;
     runStats.shotsHit += 1;
+    var hitY = Math.max(target.y, Math.min(b.y, target.y + target.h));
     // Armored ship (big): the first hit only cracks the armor, the answer counts when it is destroyed
     if (target.armor > 1) {
       target.armor -= 1;
       target.hitFlash = ARMOR_HIT_FLASH;
-      burst(b.x, b.y, '#b99bff');
-      playTone(300, 0.05, 'square', 0.05);
+      impactFx(b.x, hitY, '#d9c8ff');
+      burst(b.x, hitY, '#b99bff');
+      playArmorSound();
       continue;
     }
 
     var wasCorrect = isActiveTarget(target);
     target.dead = true;
     if (wasCorrect) {
-      burst(target.x, target.y + target.h / 2, '#5dff8a');
+      explodeEnemyFx(target, '#5dff8a');
+      addRing(target.x, target.y + target.h / 2, 56, '#5dff8a', 0.45, 3);
+      playExplosionSound(target.kind === 'big' ? 2 : 1);
+      hitStop(HITSTOP_KILL);
       correctHit(target.data, target.x, target.y, target.kind);
     } else if (gameMode === MODE_ENDLESS) {
+      explodeEnemyFx(target, '#ffb347');
+      playExplosionSound(target.kind === 'mini' ? 0 : target.kind === 'big' ? 2 : 1);
       endlessKill(target); // endless mode: every ship is a good target
     } else if (blocksTarget(target, b)) {
       // The shot was aimed at the correct kanji and a wrong ship was in the way: it is cleared without a penalty
-      burst(target.x, target.y + target.h / 2, '#ffb347');
+      explodeEnemyFx(target, '#ffb347');
+      playExplosionSound(0);
       addFloater(target.x, target.y, 'CLEAR', '#ffb347');
-      playTone(240, 0.05, 'square', 0.05);
     } else {
-      burst(target.x, target.y + target.h / 2, '#ff6b86');
+      explodeEnemyFx(target, '#ff6b86');
+      playExplosionSound(0);
+      addKanjiPop(target.data.kanji, target.data.meaning, target.x, target.y + target.h / 2, '#ff6b86');
       wrongHit(target.data);
       if (currentState === STATE_GAME_OVER) {
         break;
@@ -556,14 +658,34 @@ function gameLoop(timestamp) {
   }
 
   if (currentState === STATE_PLAYING) {
-    update(dt);
+    if (hitStopTimer > 0) {
+      hitStopTimer -= dt; // hit-stop: the battle holds still for a moment, only the frame is redrawn
+    } else {
+      update(dt);
+    }
   } else if (currentState === STATE_GAME_OVER || currentState === STATE_STAGE_COMPLETE) {
+    updateOverlay(dt);
     updateEffects(dt);
   }
+  tickHud(dt);
   render();
 
   if (currentState !== STATE_MENU) {
     animationFrameId = requestAnimationFrame(gameLoop);
+  }
+}
+
+// STAGE CLEAR / GAME OVER overlay clock; plays a chime as each earned star appears
+function updateOverlay(dt) {
+  var before = overlayTime;
+  overlayTime += dt;
+  if (currentState === STATE_STAGE_COMPLETE && stageResult) {
+    for (var i = 0; i < stageResult.stars && i < STAR_REVEAL_AT.length; i++) {
+      if (before < STAR_REVEAL_AT[i] && overlayTime >= STAR_REVEAL_AT[i]) {
+        playTone(880 * Math.pow(1.26, i), 0.14, 'square', 0.06);
+        addFlash(viewWidth / 2 + (i - 1) * 54, viewHeight * 0.4 + 10, 40, '#ffd21f', 0.3);
+      }
+    }
   }
 }
 
@@ -580,7 +702,8 @@ function startDash(dir) {
   dashTimer = DASH_TIME;
   dashInvuln = Math.max(dashInvuln, DASH_TIME + DASH_GRACE); // never shortens the ghost time of a recent hit
   dashCooldown = combatStats.dashCooldown;
-  playTone(300, 0.12, 'sawtooth', 0.06, 0, 900);
+  playTone(300, 0.12, 'sawtooth', 0.04, 0, 900);
+  playDashSound();
   return true;
 }
 
@@ -588,6 +711,9 @@ function startDash(dir) {
 function updateDash(dt) {
   if (dashCooldown > 0) {
     dashCooldown = Math.max(0, dashCooldown - dt);
+    if (dashCooldown === 0) {
+      addFlash(player.x, player.y + SHIP_HEIGHT / 2 + 9, 16, '#66e0ff', 0.15); // dash ready again
+    }
   }
   if (dashInvuln > 0) {
     dashInvuln = Math.max(0, dashInvuln - dt);
@@ -614,6 +740,11 @@ function update(dt) {
   totalTime += dt;
 
   updateDash(dt);
+  // Keyboard: held arrows / A / D move the ship smoothly at a fixed speed
+  var keyDir = (keysDown.ArrowRight || keysDown.d ? 1 : 0) - (keysDown.ArrowLeft || keysDown.a ? 1 : 0);
+  if (keyDir !== 0 && dashTimer <= 0) {
+    player.targetX = clampX(player.x + keyDir * KEY_MOVE_SPEED / PLAYER_FOLLOW); // steady speed = KEY_MOVE_SPEED (engine upgrades add to it)
+  }
   if (dashTimer <= 0) {
     // Smooth movement toward the target position (same feel at 30, 60 or 120 fps)
     player.targetX = clampX(player.targetX);
@@ -621,29 +752,36 @@ function update(dt) {
     player.x = clampX(player.x);
   }
 
+  // How far the ship leans: its speed this frame, smoothed (drawing only)
+  if (dt > 0) {
+    var lean = Math.max(-1, Math.min(1, (player.x - player.prevX) / dt / 420));
+    player.bank += (lean - player.bank) * (1 - Math.exp(-14 * dt));
+  }
+  player.prevX = player.x;
+  // A badly damaged ship smokes and sparks
+  if (hp > 0 && hp <= combatStats.maxHp * 0.3 && Math.random() < dt * 9) {
+    addParticle('smoke', player.x + (Math.random() - 0.5) * 12, player.y, (Math.random() - 0.5) * 10, 40, 0.5, '#4a4a5e', 3, 1, 0);
+  }
+
   updateGameplay(dt);
   updateEffects(dt);
 }
 
-// Stars, particles, red flash and learning message (these also run on the game over screen)
+// Backdrop, particles, red flash and learning message (these also run on the game over screen)
 function updateEffects(dt) {
   var i;
 
-  for (i = 0; i < stars.length; i++) {
-    var star = stars[i];
-    star.y += star.speed * dt;
-    if (star.y > viewHeight) {
-      star.y = 0;
-      star.x = Math.random() * viewWidth;
-    }
-  }
+  updateBackdrop(dt);
+  updateFx(dt);
 
-  for (i = dashGhosts.length - 1; i >= 0; i--) {
+  var n = 0;
+  for (i = 0; i < dashGhosts.length; i++) {
     dashGhosts[i].life -= dt;
-    if (dashGhosts[i].life <= 0) {
-      dashGhosts.splice(i, 1);
+    if (dashGhosts[i].life > 0) {
+      dashGhosts[n++] = dashGhosts[i];
     }
   }
+  dashGhosts.length = n;
 
   if (damageFlash > 0) {
     damageFlash -= dt;
@@ -657,21 +795,13 @@ function updateEffects(dt) {
   if (shakeTime > 0) {
     shakeTime = Math.max(0, shakeTime - dt);
   }
-  for (i = floaters.length - 1; i >= 0; i--) {
+  n = 0;
+  for (i = 0; i < floaters.length; i++) {
     floaters[i].y -= FLOATER_RISE * dt;
     floaters[i].life -= dt;
-    if (floaters[i].life <= 0) {
-      floaters.splice(i, 1);
+    if (floaters[i].life > 0) {
+      floaters[n++] = floaters[i];
     }
   }
-
-  for (i = particles.length - 1; i >= 0; i--) {
-    var particle = particles[i];
-    particle.x += particle.vx * dt;
-    particle.y += particle.vy * dt;
-    particle.life -= dt;
-    if (particle.life <= 0) {
-      particles.splice(i, 1);
-    }
-  }
+  floaters.length = n;
 }
