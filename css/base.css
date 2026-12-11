@@ -42,6 +42,7 @@ body {
   color: var(--c-text);
   font-family: "Courier New", Courier, monospace;
   overflow: hidden;
+  overscroll-behavior: none; /* no pull-to-refresh or bounce while playing */
 }
 
 #app {

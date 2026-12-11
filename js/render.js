@@ -3,7 +3,6 @@
    Load after game.js. */
 
 // ---------- Small helpers ----------
-var STAR_COUNT = 60; // background stars on the game canvas
 
 // Canvas font string: bold monospace text of the given pixel size
 function monoFont(size) {
@@ -43,27 +42,6 @@ function drawShadowText(text, x, y, color, offset, maxWidth) {
   ctx.fillText(text, x, y);
 }
 
-// Pixel-art sprite: rows of characters where '.' is empty.
-// palette = object (character -> colour) or one flat colour for every pixel.
-function drawSprite(rows, palette, left, top, size) {
-  var flat = typeof palette === 'string';
-  if (flat) {
-    ctx.fillStyle = palette;
-  }
-  for (var row = 0; row < rows.length; row++) {
-    for (var col = 0; col < rows[row].length; col++) {
-      var key = rows[row][col];
-      if (key === '.') {
-        continue;
-      }
-      if (!flat) {
-        ctx.fillStyle = palette[key];
-      }
-      ctx.fillRect(left + col * size, top + row * size, size, size);
-    }
-  }
-}
-
 // ---------- Learning message (shown under the question) ----------
 // lines (optional) = smaller lines under the text, time (optional) = seconds on screen
 function showToast(text, color, lines, time) {
@@ -83,6 +61,7 @@ function showOnly(section, showFooter) {
   galaxySection.hidden = section !== galaxySection;
   howSection.hidden = section !== howSection;
   modeSection.hidden = section !== modeSection;
+  hangarSection.hidden = section !== hangarSection;
   gameSection.hidden = section !== gameSection;
   appFooter.hidden = !showFooter;
 }
@@ -108,6 +87,9 @@ function updateMenuInfo() {
   menuStars.textContent = earnedStars + '/' + maxStars;
   menuXp.textContent = String(totalXp);
   menuBest.textContent = String(bestScore);
+  if (typeof updateHangarBadge === 'function') {
+    updateHangarBadge();
+  }
 
   var nextId = getContinueStageId();
   var next = nextId ? CAMPAIGN_STAGES[nextId] : null;
@@ -427,6 +409,13 @@ function showResults() {
   resXpBonus.textContent = '+' + r.xpBonus;
   resXpTotal.textContent = '+' + r.xpTotal + ' XP';
   resXpOverall.textContent = 'TOTAL XP ' + totalXp;
+  var pilot = getLevelInfo(totalXp);
+  resPilotLevel.textContent = 'PILOT LV ' + pilot.level;
+  resPilotXp.textContent = pilot.maxed ? 'MAX LEVEL' : pilot.xpIntoLevel + ' / ' + pilot.xpForNext + ' XP';
+  resPilotFill.style.width = Math.round(pilot.progress * 100) + '%';
+  resLevelUp.hidden = !(r.saved && pilot.level > runStartLevel);
+  resCredits.textContent = '+' + (r.credits || 0) + ' CR';
+  resCreditsTotal.textContent = 'BALANCE ' + getCredits() + ' CR';
 
   // Kanji learning summary
   var newList = [];
@@ -822,11 +811,35 @@ function closeKanjiCard() {
 }
 
 // ---------- HUD ----------
+// The score rolls up to its new value, the HP bar leaves a white trail when it drops, and the combo glows
+// hotter at 5 / 10 / 20. updateHud() is called on events; tickHud() runs every frame for the animations.
+var hudScoreShown = 0;
+var hudHpShown = -1;
+var hudLagPercent = 100;
+var hudComboShown = -1;
+
+function hpPercentNow() {
+  return Math.max(0, Math.min(100, Math.round((hp / combatStats.maxHp) * 100)));
+}
+
 function updateHud() {
   hpDisplay.textContent = String(hp);
-  var hpPercent = Math.max(0, Math.min(100, Math.round((hp / combatStats.maxHp) * 100)));
+  var hpPercent = hpPercentNow();
   hpBarFill.style.width = hpPercent + '%';
   hpBarFill.className = 'hp-fill' + (hpPercent <= 30 ? ' is-low' : hpPercent <= 60 ? ' is-mid' : '');
+  if (hudHpShown >= 0 && hp < hudHpShown) {
+    hudHp.classList.remove('is-hit');
+    void hudHp.offsetWidth; // restarts the shake animation
+    hudHp.classList.add('is-hit');
+  } else if (hp > hudHpShown || hudHpShown < 0) {
+    hudLagPercent = hpPercent; // healing: the trail jumps up with the bar
+  }
+  hudHpShown = hp;
+  if (currentState !== STATE_PLAYING || hudLagPercent < hpPercent) {
+    hudLagPercent = Math.max(hudLagPercent, hpPercent);
+  }
+  hpBarLag.style.width = hudLagPercent + '%';
+
   var barInfo = getQuestionBarInfo(); // the kanji question, or a reading / vocabulary / context challenge
   var meaningText = barInfo.text;
   var barKey = barInfo.label + '|' + meaningText + '|' + barInfo.reading;
@@ -842,23 +855,38 @@ function updateHud() {
     void questionBar.offsetWidth; // restarts the short highlight animation
     questionBar.classList.add('is-new');
   }
-  scoreDisplay.textContent = String(score);
-  comboDisplay.textContent = 'x' + combo;
-}
-
-// ---------- Canvas size ----------
-function createStars() {
-  stars = [];
-  for (var i = 0; i < STAR_COUNT; i++) {
-    stars.push({
-      x: Math.random() * viewWidth,
-      y: Math.random() * viewHeight,
-      speed: 20 + Math.random() * 80,
-      size: Math.random() < 0.8 ? 1 : 2
-    });
+  if (currentState !== STATE_PLAYING || score < hudScoreShown) {
+    hudScoreShown = score; // a new run (or no animation needed): show the real value at once
+    scoreDisplay.textContent = String(score);
+  }
+  if (combo !== hudComboShown) {
+    comboDisplay.textContent = 'x' + combo;
+    hudCombo.className = 'hud-item hud-combo' + (combo >= 20 ? ' is-tier3' : combo >= 10 ? ' is-tier2' : combo >= 5 ? ' is-tier1' : '');
+    if (combo > hudComboShown && combo > 0) {
+      comboDisplay.classList.remove('is-pop');
+      void comboDisplay.offsetWidth;
+      comboDisplay.classList.add('is-pop');
+    }
+    hudComboShown = combo;
   }
 }
 
+// Every frame while the game screen is open: the score counts up, the HP trail drains
+function tickHud(dt) {
+  if (hudScoreShown !== score) {
+    var diff = score - hudScoreShown;
+    var step = Math.max(1, Math.ceil(Math.abs(diff) * Math.min(1, dt * 12)));
+    hudScoreShown = diff > 0 ? Math.min(score, hudScoreShown + step) : score;
+    scoreDisplay.textContent = String(hudScoreShown);
+  }
+  var hpPercent = hpPercentNow();
+  if (hudLagPercent > hpPercent) {
+    hudLagPercent = Math.max(hpPercent, hudLagPercent - dt * 45);
+    hpBarLag.style.width = hudLagPercent.toFixed(1) + '%';
+  }
+}
+
+// ---------- Canvas size ----------
 function resizeCanvas() {
   var container = canvas.parentElement;
   var width = container.clientWidth;
@@ -877,13 +905,14 @@ function resizeCanvas() {
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.imageSmoothingEnabled = false;
+  renderDpr = dpr; // the sprite cache (fx.js) paints at this resolution
 
   var oldWidth = viewWidth;
   var oldHeight = viewHeight;
   viewWidth = width;
   viewHeight = height;
 
-  player.y = viewHeight - 60;
+  player.y = viewHeight - Math.max(54, Math.min(72, viewHeight * 0.09));
   if (oldWidth > 0) {
     if (oldWidth !== viewWidth) {
       var ratio = viewWidth / oldWidth;
@@ -914,8 +943,9 @@ function resizeCanvas() {
   player.x = clampX(player.x);
   player.targetX = clampX(player.targetX);
 
-  if (oldWidth !== viewWidth || oldHeight !== viewHeight || stars.length === 0) {
-    createStars();
+  if (oldWidth !== viewWidth || oldHeight !== viewHeight || !backdrop.nebula) {
+    buildBackdrop(pickBackdropTheme());
+    vignetteKey = '';
   }
 }
 
@@ -926,106 +956,217 @@ function clampX(x) {
   return x < half ? half : x > max ? max : x;
 }
 
-// ---------- Drawing ----------
-// Afterimages of a dash: blue silhouettes of the ship that fade out
+// ---------- Drawing: the player's ship ----------
+// Afterimages of a dash: cyan silhouettes of the ship that fade out
 function drawDashGhosts() {
   for (var g = 0; g < dashGhosts.length; g++) {
     var ghost = dashGhosts[g];
-    var ghostLeft = Math.round(ghost.x - SHIP_WIDTH / 2);
-    var ghostTop = Math.round(ghost.y - SHIP_HEIGHT / 2);
-    ctx.globalAlpha = Math.max(0, ghost.life / DASH_GHOST_LIFE) * 0.4;
-    drawSprite(SHIP_PIXELS, '#66e0ff', ghostLeft, ghostTop, PIXEL);
+    ctx.globalAlpha = Math.max(0, ghost.life / DASH_GHOST_LIFE) * 0.45;
+    drawSprite(SHIP_PIXELS, '#66e0ff', Math.round(ghost.x - SHIP_WIDTH / 2), Math.round(ghost.y - SHIP_HEIGHT / 2), PIXEL);
   }
   ctx.globalAlpha = 1;
 }
 
-// Thin bar under the ship that fills up while the dash recharges (nothing is shown when the dash is ready)
+// Dash readiness: a thin arc under the ship fills while the dash recharges, then flashes once when ready
 function drawDashCooldown() {
-  if (dashCooldown <= 0 || currentState === STATE_GAME_OVER) {
+  if (currentState === STATE_GAME_OVER) {
     return;
   }
-  var barWidth = SHIP_WIDTH + 8;
-  var barLeft = Math.round(player.x - barWidth / 2);
-  var barTop = Math.round(player.y + SHIP_HEIGHT / 2 + 12);
-  ctx.fillStyle = 'rgba(143, 153, 168, 0.35)';
-  ctx.fillRect(barLeft, barTop, barWidth, 2);
-  ctx.fillStyle = '#66e0ff';
-  ctx.fillRect(barLeft, barTop, Math.round(barWidth * (1 - dashCooldown / DASH_COOLDOWN)), 2);
+  var cx = player.x;
+  var cy = player.y + SHIP_HEIGHT / 2 + 9;
+  var total = combatStats.dashCooldown || DASH_COOLDOWN;
+  var ready = dashCooldown <= 0;
+  var fill = ready ? 1 : 1 - dashCooldown / total;
+  var w = SHIP_WIDTH + 10;
+  ctx.fillStyle = 'rgba(102, 224, 255, 0.18)';
+  ctx.fillRect(Math.round(cx - w / 2), Math.round(cy), w, 2);
+  ctx.fillStyle = ready ? 'rgba(102, 224, 255, 0.75)' : '#2f6f88';
+  ctx.fillRect(Math.round(cx - w / 2), Math.round(cy), Math.round(w * fill), 2);
 }
 
+// The ship leans into its movement: the outer engine burns harder, the hull narrows a little
 function drawShip() {
   var left = Math.round(player.x - SHIP_WIDTH / 2);
   var top = Math.round(player.y - SHIP_HEIGHT / 2);
+  var bank = player.bank || 0;
+  var alpha = 1;
   if (dashInvuln > 0) {
     // a see-through ship = a ghost: nothing can hurt it. After a hit (longer than a dash) the ghost also blinks.
     var blinkOff = dashInvuln > DASH_TIME + DASH_GRACE && Math.floor(totalTime * 16) % 2 === 0;
-    ctx.globalAlpha = blinkOff ? 0.25 : 0.55;
+    alpha = blinkOff ? 0.3 : 0.6;
   }
 
-  drawSprite(SHIP_PIXELS, SHIP_COLORS, left, top, PIXEL);
+  // Engine glow under the ship (additive light)
+  var flick = 0.85 + Math.random() * 0.3;
+  ctx.globalCompositeOperation = 'lighter';
+  var glow = ctx.createRadialGradient(player.x, top + SHIP_HEIGHT + 2, 0, player.x, top + SHIP_HEIGHT + 2, 22 * flick);
+  glow.addColorStop(0, 'rgba(255, 170, 60, ' + (0.45 * alpha) + ')');
+  glow.addColorStop(1, 'rgba(255, 80, 40, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(player.x - 24, top + SHIP_HEIGHT - 22, 48, 48);
+  ctx.globalCompositeOperation = 'source-over';
 
-  // Engine flame (flickers): yellow core, orange middle, and a red tip that blinks on and off
-  var flameRows = Math.floor(totalTime * 20) % 2 === 0 ? 2 : 3;
+  ctx.globalAlpha = alpha;
+  // Flames: length flickers, the engine on the outside of a turn burns longer
   var flameCols = [3, 7];
   for (var f = 0; f < flameCols.length; f++) {
-    for (var part = 0; part < flameRows; part++) {
-      ctx.fillStyle = SHIP_FLAME_COLORS[part];
-      ctx.fillRect(left + flameCols[f] * PIXEL, top + SHIP_HEIGHT + part * PIXEL, PIXEL, PIXEL);
+    var side = f === 0 ? -1 : 1;
+    var extra = Math.max(0, -side * bank) * 3; // turning left = right engine pushes harder (and the other way)
+    var rows = (Math.floor(totalTime * 24 + f) % 2 === 0 ? 2 : 3) + Math.round(extra);
+    for (var part = 0; part < rows; part++) {
+      ctx.fillStyle = SHIP_FLAME_COLORS[Math.min(part, SHIP_FLAME_COLORS.length - 1)];
+      var shrink = part >= 2 ? 1 : 0;
+      ctx.fillRect(left + flameCols[f] * PIXEL + shrink * 0.5, top + SHIP_HEIGHT + part * PIXEL, PIXEL - shrink, PIXEL);
     }
+  }
+
+  // Hull (narrows a little while banking, which reads as a roll)
+  var squash = 1 - Math.min(0.14, Math.abs(bank) * 0.14);
+  ctx.save();
+  ctx.translate(player.x, 0);
+  ctx.scale(squash, 1);
+  drawSprite(SHIP_PIXELS, damageFlash > 0.12 ? '#ff6b86' : SHIP_COLORS, -SHIP_WIDTH / 2, top, PIXEL);
+  ctx.restore();
+
+  // Muzzle flash on both cannons while firing
+  if (muzzleTimer > 0 && currentState === STATE_PLAYING) {
+    ctx.globalCompositeOperation = 'lighter';
+    var mColor = WEAPON_COLORS[weaponLevel()] || '#ffd21f';
+    var cannonY = top + 2 * PIXEL;
+    var guns = [2, 8];
+    for (var gIndex = 0; gIndex < guns.length; gIndex++) {
+      var gx = player.x + (guns[gIndex] * PIXEL + PIXEL / 2 - SHIP_WIDTH / 2) * squash;
+      ctx.fillStyle = mColor;
+      ctx.fillRect(Math.round(gx - 3), cannonY - 4, 6, 3);
+      ctx.fillRect(Math.round(gx - 1), cannonY - 8, 2, 9);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(Math.round(gx - 1), cannonY - 5, 2, 3);
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
   ctx.globalAlpha = 1;
 }
 
+// Hex shield bubble with two rotating light arcs
 function drawShield() {
   if (!shieldActive || currentState === STATE_GAME_OVER) {
     return;
   }
-  var pulse = 0.55 + 0.25 * Math.sin(totalTime * 8);
+  var r = SHIP_WIDTH * 0.9;
+  var pulse = 0.45 + 0.2 * Math.sin(totalTime * 6);
+  ctx.globalCompositeOperation = 'lighter';
   ctx.strokeStyle = 'rgba(102, 224, 255, ' + pulse + ')';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(player.x, player.y, SHIP_WIDTH * 0.85, 0, Math.PI * 2);
+  for (var i = 0; i <= 6; i++) {
+    var a = Math.PI / 6 + (i * Math.PI) / 3;
+    var px = player.x + Math.cos(a) * r;
+    var py = player.y + Math.sin(a) * r;
+    if (i === 0) {
+      ctx.moveTo(px, py);
+    } else {
+      ctx.lineTo(px, py);
+    }
+  }
   ctx.stroke();
+  ctx.fillStyle = 'rgba(102, 224, 255, 0.08)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(220, 250, 255, 0.8)';
+  ctx.lineWidth = 2;
+  var spin = totalTime * 3;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, r + 3, spin, spin + 0.7);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, r + 3, spin + Math.PI, spin + Math.PI + 0.7);
+  ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
 }
 
+// ---------- Drawing: shots ----------
+function drawPlayerBullets() {
+  ctx.globalCompositeOperation = 'lighter';
+  for (var b = 0; b < bullets.length; b++) {
+    var bu = bullets[b];
+    var x = Math.round(bu.x);
+    var y = Math.round(bu.y);
+    var color = bu.color || '#ffd21f';
+    ctx.fillStyle = hexToRgba(color, 0.28);
+    ctx.fillRect(x - 3, y - 2, 7, 22); // soft glow and trail
+    ctx.fillStyle = color;
+    ctx.fillRect(x - 1, y, 3, 12);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, 1, 7);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// Enemy and boss shots: glowing orbs that are easy to see against every background
+function drawEnemyBullets() {
+  if (enemyBullets.length === 0) {
+    return;
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  var pulse = 0.3 + 0.15 * Math.sin(totalTime * 20);
+  for (var i = 0; i < enemyBullets.length; i++) {
+    var eb = enemyBullets[i];
+    var color = eb.color || '#ff2d55';
+    var cy = eb.y + ENEMY_BULLET_H / 2;
+    ctx.fillStyle = hexToRgba(color, pulse);
+    ctx.beginPath();
+    ctx.arc(eb.x, cy, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(eb.x, cy, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#ffe8ee';
+  for (var k = 0; k < enemyBullets.length; k++) {
+    ctx.fillRect(Math.round(enemyBullets[k].x) - 1, Math.round(enemyBullets[k].y + ENEMY_BULLET_H / 2) - 1, 3, 3);
+  }
+}
+
+// ---------- Drawing: power-up capsules ----------
 function drawPowerups() {
   var half = POWERUP_SIZE / 2;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = monoFont(14);
+  ctx.font = monoFont(13);
   for (var i = 0; i < powerups.length; i++) {
     var item = powerups[i];
     var style = POWERUP_STYLE[item.type] || POWERUP_STYLE.slow;
-    var left = Math.round(item.x - half);
-    var top = Math.round(item.y - half);
-    ctx.fillStyle = style.color;
-    ctx.fillRect(left, top, POWERUP_SIZE, POWERUP_SIZE);
-    ctx.fillStyle = '#0b0b10';
-    ctx.fillRect(left + 2, top + 2, POWERUP_SIZE - 4, POWERUP_SIZE - 4);
-    ctx.fillStyle = style.color;
-    ctx.fillText(style.letter, Math.round(item.x), Math.round(item.y) + 1);
+    var bob = Math.sin(totalTime * 5 + item.x) * 2;
+    var x = Math.round(item.x);
+    var y = Math.round(item.y + bob);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = hexToRgba(style.color, 0.22 + 0.12 * Math.sin(totalTime * 8));
+    ctx.beginPath();
+    ctx.arc(x, y, half + 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // capsule body: a rounded pill with a bright rim and a moving glint
+    ctx.fillStyle = '#0b0b14';
+    ctx.strokeStyle = style.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x - half + 6, y - half);
+    ctx.lineTo(x + half - 6, y - half);
+    ctx.arc(x + half - 6, y, half, -Math.PI / 2, Math.PI / 2);
+    ctx.lineTo(x - half + 6, y + half);
+    ctx.arc(x - half + 6, y, half, Math.PI / 2, Math.PI * 1.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    var glint = ((totalTime * 1.6 + i * 0.37) % 1) * (POWERUP_SIZE + 8) - (POWERUP_SIZE + 8) / 2;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.fillRect(x + Math.round(glint) - 1, y - half + 3, 2, POWERUP_SIZE - 6);
+    drawShadowText(style.letter, x, y + 1, style.color);
   }
 }
 
-// Bottom-right status label while SHIELD or SLOW is active
-function drawPowerupStatus() {
-  if (currentState === STATE_GAME_OVER) {
-    return;
-  }
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  ctx.font = monoFont(11);
-  var y = viewHeight - 12;
-  if (slowTimer > 0) {
-    var text = 'SLOW ' + Math.ceil(slowTimer) + 's';
-    drawShadowText(text, viewWidth - 8, y, '#c58bff');
-    y -= 14;
-  }
-  if (shieldActive) {
-    drawShadowText('SHIELD', viewWidth - 8, y, '#66e0ff');
-  }
-}
-
+// ---------- Drawing: enemies ----------
 // Text answers of the challenge questions: fitted on the plate once per text, then reused
 var plateTextPlans = {};
 function plateTextMeasure(text, size) {
@@ -1046,9 +1187,74 @@ function drawPlateLabel(text, centerY, plateWidth, plateHeight) {
   }
 }
 
+// Chamfered plate outline (local coordinates)
+function platePath(left, top, width, height) {
+  var c = 5;
+  ctx.beginPath();
+  ctx.moveTo(left + c, top);
+  ctx.lineTo(left + width - c, top);
+  ctx.lineTo(left + width, top + c);
+  ctx.lineTo(left + width, top + height - c);
+  ctx.lineTo(left + width - c, top + height);
+  ctx.lineTo(left + c, top + height);
+  ctx.lineTo(left, top + height - c);
+  ctx.lineTo(left, top + c);
+  ctx.closePath();
+}
+
+var plateGradient = null;
+function getPlateGradient(top, height) {
+  if (!plateGradient) {
+    plateGradient = ctx.createLinearGradient(0, top, 0, top + height);
+    plateGradient.addColorStop(0, '#1b2036');
+    plateGradient.addColorStop(0.5, '#0e1120');
+    plateGradient.addColorStop(1, '#07080f');
+  }
+  return plateGradient;
+}
+
+var aimEnemy = null; // the ship the cannons are lined up with (gets the lock-on brackets)
+
+// The lowest visible ship in the ship's firing column: the one a shot would hit first
+function findAimEnemy() {
+  var found = null;
+  for (var i = 0; i < enemies.length; i++) {
+    var e = enemies[i];
+    if (e.dead || e.y <= KANJI_VISIBLE_Y || e.y > player.y) {
+      continue;
+    }
+    if (Math.abs(player.x - e.x) > e.w / 2 + BULLET_HIT_PADDING) {
+      continue;
+    }
+    if (found === null || e.y > found.y) {
+      found = e;
+    }
+  }
+  return found;
+}
+
+function drawLockOn(enemy) {
+  var firing = player.fireHeld || keyFireHeld;
+  var pad = firing ? 3 + Math.sin(totalTime * 18) : 6;
+  var left = enemy.x - enemy.w / 2 - pad;
+  var right = enemy.x + enemy.w / 2 + pad;
+  var top = enemy.y - pad;
+  var bottom = enemy.y + enemy.h + pad;
+  var leg = 7;
+  ctx.strokeStyle = firing ? 'rgba(255, 236, 140, 0.95)' : 'rgba(200, 230, 255, 0.5)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(left, top + leg); ctx.lineTo(left, top); ctx.lineTo(left + leg, top);
+  ctx.moveTo(right - leg, top); ctx.lineTo(right, top); ctx.lineTo(right, top + leg);
+  ctx.moveTo(left, bottom - leg); ctx.lineTo(left, bottom); ctx.lineTo(left + leg, bottom);
+  ctx.moveTo(right - leg, bottom); ctx.lineTo(right, bottom); ctx.lineTo(right, bottom - leg);
+  ctx.stroke();
+}
+
 function drawEnemy(enemy) {
   var def = ENEMY_KINDS[enemy.kind] || ENEMY_KINDS.normal;
-  var colors = enemy.hitFlash > 0 ? ENEMY_FLASH_COLORS : def.colors;
+  var flashing = enemy.hitFlash > 0;
+  var colors = flashing ? ENEMY_FLASH_COLORS : def.colors;
   var spriteWidth = ENEMY_PIXELS[0].length * ENEMY_PIXEL;
   // Every kind has its own two-frame sprite (see ENEMY_KINDS). Ships flap out of step with each other.
   var frames = def.sprite || [ENEMY_PIXELS];
@@ -1056,69 +1262,176 @@ function drawEnemy(enemy) {
 
   // Everything below is drawn for a normal-size ship at (0, 0) = top centre; scale() makes other kinds bigger/smaller
   ctx.save();
-  ctx.translate(Math.round(enemy.x), Math.round(enemy.y));
+  var jitter = 0;
+  if (enemy.kind === 'split') {
+    // the splitter shakes harder the closer it gets to breaking apart
+    var closeness = Math.max(0, Math.min(1, enemy.y / Math.max(1, viewHeight * SPLIT_AT_Y)));
+    if (closeness > 0.6) {
+      jitter = (Math.random() - 0.5) * (closeness - 0.6) * 6;
+    }
+  }
+  ctx.translate(Math.round(enemy.x + jitter), Math.round(enemy.y));
   ctx.scale(def.scale, def.scale);
   var left = -spriteWidth / 2;
 
-  // Speed lines behind a fast ship
+  // Engines on top (the ships fly downwards): two small flickering flames
+  ctx.globalCompositeOperation = 'lighter';
+  var flameH = 3 + Math.floor((totalTime * 22 + enemy.baseX) % 3);
+  ctx.fillStyle = hexToRgba(def.colors.L, 0.8);
+  ctx.fillRect(-11, -flameH, 4, flameH);
+  ctx.fillRect(7, -flameH, 4, flameH);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+  ctx.fillRect(-10, -2, 2, 2);
+  ctx.fillRect(8, -2, 2, 2);
+
+  // Speed trail behind a fast ship
   if (enemy.kind === 'fast') {
-    var trail = Math.floor(totalTime * 24) % 2 === 0 ? 14 : 20;
-    // three bars that fade out upwards: bright near the ship, dim far away
+    var trail = 18 + Math.floor(totalTime * 24) % 2 * 6;
     var barX = [-12, -1, 10];
-    var barW = 3;
     for (var s = 0; s < 3; s++) {
-      var segTop = -trail - (s === 1 ? 4 : 0);
-      ctx.fillStyle = 'rgba(255, 210, 130, 0.8)';
-      ctx.fillRect(barX[s], -6, barW, 6);
-      ctx.fillStyle = 'rgba(255, 160, 70, 0.5)';
-      ctx.fillRect(barX[s], -12, barW, 6);
-      ctx.fillStyle = 'rgba(255, 140, 60, 0.25)';
-      ctx.fillRect(barX[s], segTop, barW, -12 - segTop);
+      ctx.fillStyle = 'rgba(255, 160, 70, 0.35)';
+      ctx.fillRect(barX[s], -trail - (s === 1 ? 6 : 0), 3, trail - 4);
     }
   }
+  ctx.globalCompositeOperation = 'source-over';
 
   drawSprite(frame, colors, left, 0, ENEMY_PIXEL);
 
-  // Kanji plate
+  // Struts that join the hull to the kanji pod
   var plateTop = ENEMY_PIXELS.length * ENEMY_PIXEL + 4;
   var plateHeight = ENEMY_HEIGHT - plateTop;
-  // A challenge question puts a text answer on the plate (a little wider, for longer words); the hitbox is unchanged
+  ctx.fillStyle = colors.D;
+  ctx.fillRect(-12, plateTop - 5, 3, 6);
+  ctx.fillRect(9, plateTop - 5, 3, 6);
+
+  // Kanji pod. A challenge question puts a text answer on it (a little wider, for longer words); the hitbox is unchanged
   var hasLabel = typeof enemy.label === 'string' && enemy.label !== '';
   var plateWidth = hasLabel ? CHALLENGE_PLATE_WIDTH : ENEMY_WIDTH;
   var plateLeft = -plateWidth / 2;
-  ctx.fillStyle = '#0b0b10';
-  ctx.fillRect(plateLeft, plateTop, plateWidth, plateHeight);
-  ctx.strokeStyle = def.border;
+  platePath(plateLeft, plateTop, plateWidth, plateHeight);
+  ctx.fillStyle = getPlateGradient(plateTop, plateHeight);
+  ctx.fill();
+  ctx.strokeStyle = flashing ? '#ffffff' : def.border;
   ctx.lineWidth = 2;
-  ctx.strokeRect(plateLeft, plateTop, plateWidth, plateHeight);
+  ctx.stroke();
+  ctx.fillStyle = hexToRgba(def.border, 0.35);
+  ctx.fillRect(plateLeft + 5, plateTop + 3, plateWidth - 10, 1);
 
-  ctx.fillStyle = '#ffffff';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  if (hasLabel) {
-    drawPlateLabel(enemy.label, plateTop + plateHeight / 2 + 1, plateWidth, plateHeight);
-  } else {
-    ctx.font = 'bold 24px ' + KANJI_FONT;
-    ctx.fillText(enemy.data.kanji, 0, plateTop + plateHeight / 2 + 1);
+  // Cracked armour on a big ship that already took a hit
+  if (def.armor > 1 && enemy.armor < def.armor) {
+    ctx.strokeStyle = 'rgba(255, 220, 255, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(plateLeft + 4, plateTop + 6);
+    ctx.lineTo(plateLeft + 10, plateTop + 12);
+    ctx.lineTo(plateLeft + 7, plateTop + 18);
+    ctx.lineTo(plateLeft + 13, plateTop + 25);
+    ctx.moveTo(plateLeft + plateWidth - 5, plateTop + 4);
+    ctx.lineTo(plateLeft + plateWidth - 11, plateTop + 10);
+    ctx.lineTo(plateLeft + plateWidth - 8, plateTop + 15);
+    ctx.stroke();
   }
 
-  // Armor pips above a big ship: one filled pip for every hit it can still take
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  var textY = plateTop + plateHeight / 2 + 1;
+  if (hasLabel) {
+    ctx.fillStyle = '#ffffff';
+    drawPlateLabel(enemy.label, textY, plateWidth, plateHeight);
+  } else {
+    ctx.font = 'bold 24px ' + KANJI_FONT;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    ctx.fillText(enemy.data.kanji, 1, textY + 1);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(enemy.data.kanji, 0, textY);
+  }
+
+  // Armour pips above a big ship: one filled pip for every hit it can still take
   if (def.armor > 1) {
     for (var p = 0; p < def.armor; p++) {
-      ctx.fillStyle = p < enemy.armor ? '#b99bff' : 'rgba(185, 155, 255, 0.25)';
-      ctx.fillRect(-9 + p * 11, -7, 8, 3);
+      ctx.fillStyle = p < enemy.armor ? '#d9c8ff' : 'rgba(185, 155, 255, 0.25)';
+      ctx.fillRect(-9 + p * 11, -9, 8, 3);
     }
   }
 
-  // Gun under the plate of a shooting ship; it flashes white just before the shot
+  // Splitter: the seam glows brighter as it gets ready to break
+  if (enemy.kind === 'split') {
+    var near = Math.max(0, Math.min(1, enemy.y / Math.max(1, viewHeight * SPLIT_AT_Y)));
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(234, 255, 176, ' + (0.2 + near * 0.7 * (0.6 + 0.4 * Math.sin(totalTime * (8 + near * 20)))) + ')';
+    ctx.fillRect(-1, 0, 3, plateTop + plateHeight);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // Fast ship about to jink: white chevrons point where it will throw itself
+  if (enemy.jinkWarn > 0) {
+    ctx.fillStyle = Math.floor(totalTime * 20) % 2 === 0 ? '#ffffff' : '#ffb36b';
+    var dir = enemy.jinkDir || 1;
+    var cx = dir * (spriteWidth / 2 + 6);
+    for (var ch = 0; ch < 2; ch++) {
+      var ox = cx + dir * ch * 6;
+      ctx.beginPath();
+      ctx.moveTo(ox, 4);
+      ctx.lineTo(ox + dir * 5, 10);
+      ctx.lineTo(ox, 16);
+      ctx.lineTo(ox + dir * 2, 10);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  // Gun pods of a shooting ship; a red orb charges up just before the shot
   if (enemy.shooter) {
-    var aboutToFire = enemy.fireTimer < 0.35 && enemy.y >= ENEMY_FIRE_MIN_Y;
-    ctx.fillStyle = aboutToFire ? '#ffffff' : '#ff4d6d';
-    ctx.fillRect(-6, ENEMY_HEIGHT, 12, aboutToFire ? 6 : 3);
+    var guns = enemy.kind === 'big' ? [-12, 12] : [0];
+    var charging = enemy.fireTimer < GUN_CHARGE_TIME && enemy.y >= ENEMY_FIRE_MIN_Y && enemy.y <= viewHeight * ENEMY_FIRE_MAX_Y;
+    for (var gi = 0; gi < guns.length; gi++) {
+      ctx.fillStyle = '#5b6578';
+      ctx.fillRect(guns[gi] - 3, ENEMY_HEIGHT - 1, 6, 4);
+      ctx.fillStyle = '#ff4d6d';
+      ctx.fillRect(guns[gi] - 1, ENEMY_HEIGHT + 3, 2, 2);
+      if (charging) {
+        var charge = 1 - Math.max(0, enemy.fireTimer) / GUN_CHARGE_TIME;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = 'rgba(255, 60, 100, ' + (0.35 + charge * 0.5) + ')';
+        ctx.beginPath();
+        ctx.arc(guns[gi], ENEMY_HEIGHT + 5, 2 + charge * 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(guns[gi], ENEMY_HEIGHT + 5, 1 + charge * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+  }
+
+  // After a wrong answer: green brackets mark the ship that carried the right answer (a short lesson, not a hint)
+  if (enemy.reveal > 0 && isActiveTarget(enemy)) {
+    var fade = Math.min(1, enemy.reveal / 0.3);
+    var pad = 7 + Math.sin(totalTime * 14) * 2;
+    var bx = plateWidth / 2 + pad;
+    var top = plateTop - pad;
+    var bottom = plateTop + plateHeight + pad;
+    var arm = 9;
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = '#5dff8a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-bx, top + arm); ctx.lineTo(-bx, top); ctx.lineTo(-bx + arm, top);
+    ctx.moveTo(bx - arm, top); ctx.lineTo(bx, top); ctx.lineTo(bx, top + arm);
+    ctx.moveTo(-bx, bottom - arm); ctx.lineTo(-bx, bottom); ctx.lineTo(-bx + arm, bottom);
+    ctx.moveTo(bx - arm, bottom); ctx.lineTo(bx, bottom); ctx.lineTo(bx, bottom - arm);
+    ctx.stroke();
+    ctx.font = monoFont(9);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#5dff8a';
+    ctx.fillText('ANSWER', 0, bottom + 9);
+    ctx.globalAlpha = 1;
   }
   ctx.restore();
 }
 
+// ---------- Drawing: labels, banners, toasts ----------
 // The question itself is shown in the HTML question bar above the canvas (see updateHud).
 // Here only the small wave and stage labels are drawn in the top corners.
 function drawQuestion() {
@@ -1132,46 +1445,93 @@ function drawQuestion() {
   var waveText = isBossWave ? 'BOSS BATTLE'
     : endless ? 'WAVE ' + (waveState.index + 1)
     : 'WAVE ' + (waveState.index + 1) + '/' + stageWaves.length;
-  var stageText = endless ? 'ENDLESS  KILLS ' + endlessKills : 'STAGE ' + currentStage.worldId + '-' + currentStage.number;
+  var stageText = endless ? 'KILLS ' + endlessKills : 'STAGE ' + currentStage.worldId + '-' + currentStage.number;
   ctx.textAlign = 'left';
-  drawShadowText(waveText, 8, 11, '#b4bccb');
+  drawShadowText(waveText, 8, 11, isBossWave ? '#ff6b86' : '#b4bccb');
   ctx.textAlign = 'right';
   drawShadowText(stageText, viewWidth - 8, 11, '#b4bccb');
+
+  // Campaign: a thin wave progress track under the labels (one segment per wave)
+  if (!endless && stageWaves.length > 0) {
+    var segW = Math.min(26, (viewWidth * 0.3) / stageWaves.length);
+    var startX = 8;
+    for (var i = 0; i < stageWaves.length; i++) {
+      ctx.fillStyle = i < waveState.index ? '#5dff8a' : i === waveState.index ? '#ffd21f' : 'rgba(180, 188, 203, 0.25)';
+      ctx.fillRect(startX + i * (segW + 2), 19, segW, 2);
+    }
+  }
   ctx.textAlign = 'center';
 }
 
-// Big "WAVE n" announcement that fades in and out when a wave begins
+// Wave announcement: a light band sweeps in with the wave number; a boss wave gets red hazard stripes
 function drawWaveBanner() {
   if (waveState.phase !== 'intro' || !stageWaves[waveState.index]) {
     return;
   }
   var def = stageWaves[waveState.index];
   var elapsed = WAVE_INTRO_TIME - waveState.timer;
-  var alpha = Math.min(1, elapsed / 0.25, waveState.timer / 0.4);
+  var alpha = Math.max(0, Math.min(1, elapsed / 0.2, waveState.timer / 0.35));
   if (alpha <= 0) {
     return;
   }
   var centerX = viewWidth / 2;
   var centerY = viewHeight * 0.4;
-  var title = def.boss ? 'WARNING!' : 'WAVE ' + (waveState.index + 1);
+  var slide = reduceMotion ? 0 : Math.pow(Math.max(0, 1 - elapsed / 0.3), 3) * viewWidth * 0.6;
 
+  ctx.save();
   ctx.globalAlpha = alpha;
+  if (def.boss) {
+    // hazard stripes above and below the warning text
+    var stripeH = 14;
+    var offset = (totalTime * 60) % 28;
+    for (var band = -1; band <= 1; band += 2) {
+      var by = centerY + band * 44 - stripeH / 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, by, viewWidth, stripeH);
+      ctx.clip();
+      ctx.fillStyle = '#1a0006';
+      ctx.fillRect(0, by, viewWidth, stripeH);
+      ctx.fillStyle = '#ff2d55';
+      for (var sx = -28 + offset * band; sx < viewWidth + 28; sx += 28) {
+        ctx.beginPath();
+        ctx.moveTo(sx, by + stripeH);
+        ctx.lineTo(sx + 14, by);
+        ctx.lineTo(sx + 24, by);
+        ctx.lineTo(sx + 10, by + stripeH);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.fillStyle = 'rgba(255, 30, 70, ' + (0.08 + 0.06 * Math.sin(totalTime * 10)) + ')';
+    ctx.fillRect(0, 0, viewWidth, viewHeight);
+  } else {
+    var band2 = ctx.createLinearGradient(0, 0, viewWidth, 0);
+    band2.addColorStop(0, 'rgba(255, 210, 31, 0)');
+    band2.addColorStop(0.5, 'rgba(255, 210, 31, 0.14)');
+    band2.addColorStop(1, 'rgba(255, 210, 31, 0)');
+    ctx.fillStyle = band2;
+    ctx.fillRect(0, centerY - 30, viewWidth, 76);
+    ctx.fillStyle = 'rgba(255, 210, 31, 0.6)';
+    ctx.fillRect(centerX - 70 + slide, centerY - 30, 140, 1);
+    ctx.fillRect(centerX - 70 - slide, centerY + 46, 140, 1);
+  }
+
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-
-  ctx.font = monoFont(34);
-  drawShadowText(title, centerX, centerY, def.boss ? '#ff4d6d' : '#ffd21f', 2);
-
-  ctx.font = monoFont(16);
-  drawShadowText(def.name.toUpperCase(), centerX, centerY + 33, '#ffffff');
+  var title = def.boss ? 'WARNING' : 'WAVE ' + (waveState.index + 1);
+  ctx.font = monoFont(def.boss ? 38 : 34);
+  drawShadowText(title, centerX - slide, centerY, def.boss ? (Math.floor(totalTime * 6) % 2 ? '#ff4d6d' : '#ffffff') : '#ffd21f', 3);
+  ctx.font = monoFont(15);
+  drawShadowText(def.boss ? currentBossType().name + ' APPROACHING' : def.name.toUpperCase(), centerX + slide, centerY + 30, '#ffffff');
 
   if (waveState.index === 0 && (currentStage || gameMode === MODE_ENDLESS)) {
     ctx.font = monoFont(12);
-    ctx.fillStyle = '#6fb7ff';
-    ctx.fillText(gameMode === MODE_ENDLESS ? 'ENDLESS MODE   SHOOT EVERYTHING!'
-      : 'STAGE ' + currentStage.worldId + '-' + currentStage.number + '  ' + currentStage.name.toUpperCase(), centerX, centerY + 58);
+    drawShadowText(gameMode === MODE_ENDLESS ? 'ENDLESS MODE - SHOOT EVERYTHING!'
+      : 'STAGE ' + currentStage.worldId + '-' + currentStage.number + '  ' + currentStage.name.toUpperCase(), centerX, centerY + 60, '#6fb7ff');
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function drawToast() {
@@ -1181,15 +1541,23 @@ function drawToast() {
   ctx.globalAlpha = Math.min(toast.time / 0.4, 1);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = 'bold 18px ' + KANJI_FONT;
-  drawShadowText(toast.text, viewWidth / 2, 50, toast.color, 1, viewWidth - 16);
-  // Optional smaller lines (reading, meaning, short explanation) after a challenge question
   var lines = toast.lines || [];
-  var lineY = 50;
-  for (var i = 0; i < lines.length && i < 3; i++) {
-    lineY += i === 0 ? 20 : 15;
-    ctx.font = (i === 0 ? 'bold 14px ' : 'bold 12px ') + KANJI_FONT;
-    drawShadowText(lines[i], viewWidth / 2, lineY, i === 0 ? '#ffffff' : '#b4bccb', 1, viewWidth - 16);
+  var shown = Math.min(lines.length, 3);
+  var boxH = 30 + shown * 16;
+  var boxW = Math.min(viewWidth - 12, 360);
+  // a soft dark band keeps the message readable over the nebula
+  ctx.fillStyle = 'rgba(5, 5, 12, 0.55)';
+  ctx.fillRect(Math.round((viewWidth - boxW) / 2), 36, boxW, boxH);
+  ctx.fillStyle = toast.color;
+  ctx.fillRect(Math.round((viewWidth - boxW) / 2), 36, boxW, 1);
+  ctx.font = 'bold 17px ' + KANJI_FONT;
+  drawShadowText(toast.text, viewWidth / 2, 51, toast.color, 1, viewWidth - 20);
+  // Optional smaller lines (reading, meaning, short explanation) after a challenge question
+  var lineY = 51;
+  for (var i = 0; i < shown; i++) {
+    lineY += i === 0 ? 19 : 15;
+    ctx.font = (i === 0 ? 'bold 13px ' : 'bold 12px ') + KANJI_FONT;
+    drawShadowText(lines[i], viewWidth / 2, lineY, i === 0 ? '#ffffff' : '#b4bccb', 1, viewWidth - 20);
   }
   ctx.globalAlpha = 1;
 }
@@ -1210,94 +1578,455 @@ function drawFirePaused() {
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = monoFont(11);
-  drawShadowText('HOLD STILL TO FIRE', viewWidth / 2, viewHeight - 12, '#8f99a8');
+  ctx.font = monoFont(10);
+  drawShadowText('HOLD STILL TO FIRE', viewWidth / 2, viewHeight - 10, '#8f99a8');
 }
 
-// Small label in the bottom-left corner while a power-up weapon is active
-function drawWeaponLabel() {
-  var level = weaponLevel();
-  if (level < 2 || currentState === STATE_GAME_OVER) {
+// ---------- Drawing: bottom status (bombs left, weapon right, shield / slow above) ----------
+function drawBombIcon(x, y, filled) {
+  ctx.fillStyle = filled ? '#ff6b86' : 'rgba(143, 153, 168, 0.35)';
+  ctx.beginPath();
+  ctx.arc(x, y, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(x + 2, y - 8, 2, 4);
+  if (filled) {
+    ctx.fillStyle = '#ffd21f';
+    ctx.fillRect(x + 3, y - 10, 2, 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - 3, y - 3, 2, 2);
+  }
+}
+
+function drawStatusHud() {
+  if (currentState === STATE_GAME_OVER || currentState === STATE_STAGE_COMPLETE) {
     return;
   }
-  var text = WEAPON_NAMES[level] + (powerLevel > 0 ? ' +P' + powerLevel : '');
-  ctx.textAlign = 'left';
+  var baseY = viewHeight - 24;
   ctx.textBaseline = 'middle';
-  ctx.font = monoFont(11);
-  drawShadowText(text, 8, viewHeight - 12, WEAPON_COLORS[level]);
+  ctx.font = monoFont(9);
+
+  // Bombs: one icon per slot
+  ctx.textAlign = 'left';
+  for (var b = 0; b < MAX_BOMBS; b++) {
+    drawBombIcon(14 + b * 15, baseY, b < bombs);
+  }
+  drawShadowText(bombs > 0 ? 'BOMB: 2x TAP' : 'BOMB', 8, baseY + 14, bombs > 0 ? '#ff9db0' : '#6c6c84');
+
+  // Weapon: five pips (gold = combo levels, orange = P capsules)
+  var level = weaponLevel();
+  var comboLevels = level - Math.min(powerLevel, level - 1);
+  var pipW = 7;
+  var right = viewWidth - 8;
+  for (var p = 0; p < MAX_WEAPON_LEVEL; p++) {
+    var px = right - (MAX_WEAPON_LEVEL - p) * (pipW + 3) + 3;
+    var on = p < level;
+    ctx.fillStyle = !on ? 'rgba(143, 153, 168, 0.3)' : p < comboLevels ? '#ffd21f' : '#ff9a3c';
+    ctx.fillRect(px, baseY - 4 - p, pipW, 8 + p);
+  }
+  ctx.textAlign = 'right';
+  drawShadowText(WEAPON_NAMES[level] || '', right, baseY + 14, WEAPON_COLORS[level] || '#ffd21f');
+
+  // Shield / slow timers above the weapon
+  var y = baseY - 22;
+  if (slowTimer > 0) {
+    ctx.fillStyle = 'rgba(197, 139, 255, 0.3)';
+    ctx.fillRect(right - 60, y - 3, 60, 6);
+    ctx.fillStyle = '#c58bff';
+    ctx.fillRect(right - 60, y - 3, Math.round(60 * slowTimer / SLOW_DURATION), 6);
+    ctx.font = monoFont(9);
+    drawShadowText('SLOW', right - 64, y, '#c58bff');
+    y -= 13;
+  }
+  if (shieldActive) {
+    drawShadowText('SHIELD READY', right, y, '#66e0ff');
+    y -= 13;
+  }
+  if (shieldBuffer > 0 && combatStats.shieldCapacity > 0) {
+    ctx.fillStyle = 'rgba(102, 224, 255, 0.25)';
+    ctx.fillRect(right - 60, y - 2, 60, 4);
+    ctx.fillStyle = '#66e0ff';
+    ctx.fillRect(right - 60, y - 2, Math.round(60 * shieldBuffer / combatStats.shieldCapacity), 4);
+    ctx.font = monoFont(9);
+    drawShadowText('HULL', right - 64, y, '#66e0ff');
+  }
 }
 
+// ---------- Drawing: the boss ----------
 function drawBoss() {
   if (!boss) {
     return;
   }
-  if (boss.state === 'dying' && Math.floor(totalTime * 20) % 2 === 0) {
-    return; // blinks while it explodes
-  }
-  var colors = boss.flash > 0 ? BOSS_FLASH_COLORS : BOSS_COLORS[boss.phase - 1];
+  var colors = boss.flash > 0 ? BOSS_FLASH_COLORS : bossPalette();
   var left = Math.round(boss.x - BOSS_W / 2);
   var top = Math.round(boss.y);
-  drawSprite(BOSS_PIXELS, colors, left, top, BOSS_PIXEL);
+  var coreY = top + 6.5 * BOSS_PIXEL;
+  var palette = bossPalette();
+
+  // Engines on top and a pulsing core glow (additive light)
+  ctx.globalCompositeOperation = 'lighter';
+  var pulse = 0.55 + 0.25 * Math.sin(totalTime * (4 + boss.phase * 2));
+  var glowR = 34 + boss.phase * 6;
+  var glow = ctx.createRadialGradient(boss.x, coreY, 0, boss.x, coreY, glowR);
+  glow.addColorStop(0, hexToRgba(palette.C, 0.7 * pulse));
+  glow.addColorStop(1, hexToRgba(palette.C, 0));
+  ctx.fillStyle = glow;
+  ctx.fillRect(boss.x - glowR, coreY - glowR, glowR * 2, glowR * 2);
+  var fl = 5 + Math.floor(totalTime * 20) % 3 * 2;
+  ctx.fillStyle = hexToRgba(palette.L, 0.8);
+  ctx.fillRect(boss.x - 3 * BOSS_PIXEL, top - fl, BOSS_PIXEL, fl);
+  ctx.fillRect(boss.x + 2 * BOSS_PIXEL, top - fl, BOSS_PIXEL, fl);
+  ctx.globalCompositeOperation = 'source-over';
+
+  if (boss.alpha < 1) {
+    ctx.globalAlpha = Math.max(0, boss.alpha);
+  }
+  if (boss.state === 'dying' && Math.floor(totalTime * 24) % 2 === 0) {
+    drawSprite(boss.type.pixels, BOSS_FLASH_COLORS, left, top, BOSS_PIXEL);
+  } else {
+    drawSprite(boss.type.pixels, colors, left, top, BOSS_PIXEL);
+  }
+  ctx.globalAlpha = 1;
+
+  // Phase change: a bright pulse around the hull
+  if (boss.phasePause > 0) {
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = hexToRgba(palette.R, boss.phasePause / BOSS_PHASE_PAUSE);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(left - 6, top - 6, BOSS_W + 12, BOSS_H + 12);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  drawBossLaser();
 }
 
-// Boss life bar under the question banner
+// Lasers: a blinking warning line first, then a burning beam from a wing cannon
+function drawBossLaser() {
+  if (!boss) {
+    return;
+  }
+  for (var i = 0; i < boss.lasers.length; i++) {
+    drawOneLaser(boss.lasers[i]);
+  }
+  for (var k = 0; k < boss.strikes.length; k++) {
+    drawStrike(boss.strikes[k]);
+  }
+}
+
+function drawOneLaser(laser) {
+  var startY = boss.y + BOSS_H - BOSS_PIXEL;
+  var x = laser.x;
+  var rgb = '255, 45, 85';
+  if (laser.state === 'warn') {
+    var t = 1 - laser.timer / BOSS_LASER_WARN;
+    var on = Math.floor(totalTime * (8 + t * 16)) % 2 === 0;
+    ctx.fillStyle = 'rgba(' + rgb + ', ' + (on ? 0.85 : 0.3) + ')';
+    ctx.fillRect(Math.round(x) - 1, startY, 2, viewHeight - startY);
+    ctx.fillStyle = 'rgba(' + rgb + ', 0.12)';
+    ctx.fillRect(Math.round(x - BOSS_LASER_WIDTH / 2), startY, BOSS_LASER_WIDTH, viewHeight - startY);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255, 120, 150, ' + (0.4 + t * 0.6) + ')';
+    ctx.beginPath();
+    ctx.arc(x, startY, 3 + t * 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  } else {
+    var w = BOSS_LASER_WIDTH * (0.85 + Math.random() * 0.3);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(' + rgb + ', 0.45)';
+    ctx.fillRect(x - w, startY, w * 2, viewHeight - startY);
+    ctx.fillStyle = 'rgba(255, 120, 150, 0.9)';
+    ctx.fillRect(x - w / 2, startY, w, viewHeight - startY);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - w / 5, startY, w / 2.5, viewHeight - startY);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
+// Lightning strike: a yellow column with a pulsing target mark on the floor, then a jagged bolt from the top
+function drawStrike(s) {
+  var half = BOSS_STRIKE_WIDTH / 2;
+  if (s.state === 'warn') {
+    var t = 1 - s.timer / BOSS_STRIKE_WARN;
+    var on = Math.floor(totalTime * (8 + t * 18)) % 2 === 0;
+    ctx.fillStyle = 'rgba(255, 225, 77, ' + (0.06 + t * 0.12) + ')';
+    ctx.fillRect(Math.round(s.x - half), 0, BOSS_STRIKE_WIDTH, viewHeight);
+    ctx.strokeStyle = 'rgba(255, 225, 77, ' + (on ? 0.9 : 0.4) + ')';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(s.x - half, 0); ctx.lineTo(s.x - half, viewHeight);
+    ctx.moveTo(s.x + half, 0); ctx.lineTo(s.x + half, viewHeight);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // closing target mark near the ship's row
+    var markY = player.y + 14;
+    var r = half + 14 * (1 - t);
+    ctx.beginPath();
+    ctx.moveTo(s.x - r, markY); ctx.lineTo(s.x, markY - 6); ctx.lineTo(s.x + r, markY);
+    ctx.stroke();
+    return;
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = 'rgba(255, 225, 77, 0.25)';
+  ctx.fillRect(s.x - half, 0, BOSS_STRIKE_WIDTH, viewHeight);
+  ctx.beginPath();
+  var x = s.x;
+  ctx.moveTo(x, 0);
+  for (var y = 24; y < viewHeight; y += 24) {
+    x = s.x + (Math.random() - 0.5) * half * 1.4;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(s.x, viewHeight);
+  ctx.strokeStyle = 'rgba(255, 225, 77, 0.6)';
+  ctx.lineWidth = 10;
+  ctx.stroke();
+  ctx.strokeStyle = '#fff6c0';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+// Boss life bar under the wave labels: name, phase marks, and a white "damage trail" that drains after a hit
 function drawBossBar() {
   if (!boss) {
     return;
   }
-  var left = 52;
-  var width = viewWidth - left - 10;
-  var top = 24;
-  var height = 8;
-  ctx.fillStyle = 'rgba(11, 11, 16, 0.85)';
-  ctx.fillRect(left - 1, top - 1, width + 2, height + 2);
-  var ratio = Math.max(0, boss.hp / boss.maxHp);
-  ctx.fillStyle = BOSS_COLORS[boss.phase - 1].R;
-  ctx.fillRect(left, top, Math.round(width * ratio), height);
-  ctx.textAlign = 'left';
+  var left = 10;
+  var width = viewWidth - 20;
+  var top = 27;
+  var height = 7;
+  var appear = boss.state === 'enter' ? Math.max(0, Math.min(1, (boss.y + BOSS_H) / (BOSS_REST_Y + BOSS_H))) : 1;
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = monoFont(11);
-  drawShadowText('BOSS', 10, top + height / 2, '#ff6b86');
+  ctx.font = 'bold 11px ' + KANJI_FONT;
+  drawShadowText(boss.type.glyph + ' ' + boss.type.name, viewWidth / 2, 11, '#ff9db0');
+  ctx.fillStyle = 'rgba(11, 11, 16, 0.9)';
+  ctx.fillRect(left - 2, top - 2, width + 4, height + 4);
+  var ratio = Math.max(0, boss.hp / boss.maxHp) * appear;
+  var lag = Math.max(ratio, Math.max(0, boss.hpLag / boss.maxHp) * appear);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(left, top, Math.round(width * lag), height);
+  ctx.fillStyle = bossPalette().R;
+  ctx.fillRect(left, top, Math.round(width * ratio), height);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.fillRect(left, top, Math.round(width * ratio), 2);
+  // phase marks at 1/3 and 2/3
+  ctx.fillStyle = '#0b0b10';
+  ctx.fillRect(left + Math.round(width / 3), top, 2, height);
+  ctx.fillRect(left + Math.round(width * 2 / 3), top, 2, height);
 }
 
-// Shots of the enemies and the boss
-function drawEnemyBullets() {
-  for (var i = 0; i < enemyBullets.length; i++) {
-    var eb = enemyBullets[i];
-    var x = Math.round(eb.x);
-    var y = Math.round(eb.y);
-    ctx.fillStyle = '#ff2d55';
-    ctx.fillRect(x - ENEMY_BULLET_W / 2, y, ENEMY_BULLET_W, ENEMY_BULLET_H);
-    ctx.fillStyle = '#ffd1d9';
-    ctx.fillRect(x - 1, y + 2, 2, ENEMY_BULLET_H - 4);
+// ---------- Drawing: overlays ----------
+// Red edges when hurt (and a slow pulse while HP is low), instead of tinting the whole battlefield
+var vignetteGradient = null;
+var vignetteKey = '';
+function drawHurtVignette() {
+  var low = currentState === STATE_PLAYING && hp > 0 && hp <= combatStats.maxHp * 0.3;
+  var strength = Math.min(damageFlash * 2.2, 0.75);
+  if (low) {
+    strength = Math.max(strength, 0.22 + 0.16 * Math.sin(totalTime * 5));
   }
-}
-
-// Bomb stock in the bottom-left corner (above the weapon label)
-function drawBombStock() {
-  if (currentState === STATE_GAME_OVER || currentState === STATE_STAGE_COMPLETE) {
+  if (strength <= 0.01) {
     return;
   }
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.font = monoFont(11);
-  var text = 'BOMB x' + bombs + (bombs > 0 ? '  (DOUBLE TAP)' : '');
-  drawShadowText(text, 8, viewHeight - 28, bombs > 0 ? '#ff6b86' : '#8f99a8');
+  var key = viewWidth + 'x' + viewHeight;
+  if (key !== vignetteKey) {
+    var r = Math.max(viewWidth, viewHeight) * 0.75;
+    vignetteGradient = ctx.createRadialGradient(viewWidth / 2, viewHeight / 2, r * 0.35, viewWidth / 2, viewHeight / 2, r);
+    vignetteGradient.addColorStop(0, 'rgba(255, 30, 70, 0)');
+    vignetteGradient.addColorStop(1, 'rgba(255, 30, 70, 1)');
+    vignetteKey = key;
+  }
+  ctx.globalAlpha = strength;
+  ctx.fillStyle = vignetteGradient;
+  ctx.fillRect(0, 0, viewWidth, viewHeight);
+  ctx.globalAlpha = 1;
+}
+
+function drawDim(alpha) {
+  ctx.fillStyle = 'rgba(3, 3, 8, ' + alpha + ')';
+  ctx.fillRect(-24, -24, viewWidth + 48, viewHeight + 48);
 }
 
 function drawOverlayText(title, subtitle, color) {
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-  ctx.fillRect(0, 0, viewWidth, viewHeight);
+  drawDim(0.6);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = color;
   ctx.font = monoFont(32);
-  ctx.fillText(title, viewWidth / 2, viewHeight / 2 - 20);
+  drawShadowText(title, viewWidth / 2, viewHeight / 2 - 20, color, 3);
   if (subtitle) {
-    ctx.fillStyle = '#ffffff';
-    ctx.font = monoFont(16);
-    ctx.fillText(subtitle, viewWidth / 2, viewHeight / 2 + 16);
+    ctx.font = monoFont(14);
+    drawShadowText(subtitle, viewWidth / 2, viewHeight / 2 + 16, '#ffffff');
   }
+}
+
+// A five-point star (results celebration)
+function starPath(cx, cy, outer, inner) {
+  ctx.beginPath();
+  for (var i = 0; i < 10; i++) {
+    var r = i % 2 === 0 ? outer : inner;
+    var a = -Math.PI / 2 + (i * Math.PI) / 5;
+    if (i === 0) {
+      ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    } else {
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+  }
+  ctx.closePath();
+}
+
+var STAR_REVEAL_AT = [0.45, 0.8, 1.15]; // seconds after the stage clear when each star appears
+
+function drawStageClear() {
+  var t = overlayTime;
+  drawDim(Math.min(0.62, t * 1.4));
+  var cx = viewWidth / 2;
+  var cy = viewHeight * 0.4;
+  var pop = Math.min(1, t / 0.25);
+  ctx.save();
+  ctx.translate(cx, cy - 46);
+  ctx.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop);
+  ctx.globalAlpha = pop;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = monoFont(32);
+  drawShadowText(stageResult && stageResult.boss ? 'BOSS DEFEATED' : 'STAGE CLEAR', 0, 0, '#5dff8a', 3);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  var earned = stageResult ? stageResult.stars : 0;
+  for (var i = 0; i < 3; i++) {
+    var sx = cx + (i - 1) * 54;
+    var appear = t - STAR_REVEAL_AT[i];
+    starPath(sx, cy + 10, 20, 9);
+    ctx.fillStyle = 'rgba(40, 40, 60, 0.9)';
+    ctx.fill();
+    if (i < earned && appear > 0) {
+      var s = appear < 0.18 ? 1.6 - appear / 0.18 * 0.6 : 1;
+      starPath(sx, cy + 10, 20 * s, 9 * s);
+      ctx.fillStyle = '#ffd21f';
+      ctx.fill();
+      ctx.strokeStyle = '#fff3b0';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = monoFont(14);
+  if (t > 1.4) {
+    drawShadowText('SCORE ' + score, cx, cy + 56, '#ffffff');
+    if (stageResult) {
+      drawShadowText('ACCURACY ' + stageResult.accuracy + '%   MAX COMBO x' + stageResult.maxCombo, cx, cy + 78, '#b4bccb');
+    }
+  }
+}
+
+function drawGameOver() {
+  var t = overlayTime;
+  drawDim(Math.min(0.68, t * 1.2));
+  var cx = viewWidth / 2;
+  var cy = viewHeight * 0.42;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = monoFont(36);
+  // a short glitch: red and blue copies jitter apart for the first moment
+  var glitch = reduceMotion ? 0 : Math.max(0, 0.6 - t) * 10;
+  if (glitch > 0) {
+    ctx.fillStyle = 'rgba(102, 224, 255, 0.7)';
+    ctx.fillText('GAME OVER', cx - glitch, cy);
+    ctx.fillStyle = 'rgba(255, 45, 85, 0.7)';
+    ctx.fillText('GAME OVER', cx + glitch, cy + 1);
+  }
+  drawShadowText('GAME OVER', cx, cy, '#ff6b86', 3);
+
+  var shownBest = gameMode === MODE_ENDLESS ? endlessBest : bestScore;
+  ctx.font = monoFont(14);
+  drawShadowText('SCORE ' + score + '   BEST ' + shownBest, cx, cy + 38, '#ffffff');
+  var y = cy + 60;
+  if (gameMode === MODE_ENDLESS) {
+    drawShadowText('WAVE ' + (waveState.index + 1) + '   KILLS ' + endlessKills + '   COMBO x' + runStats.maxCombo, cx, y, '#b4bccb');
+    y += 22;
+  } else {
+    drawShadowText('CORRECT ' + runStats.correct + '   MAX COMBO x' + runStats.maxCombo, cx, y, '#b4bccb');
+    y += 22;
+  }
+  if (runCredits > 0) {
+    drawShadowText('+' + runCredits + ' CREDITS', cx, y, '#66e0ff');
+    y += 22;
+  }
+  if (newBest) {
+    drawShadowText('NEW BEST SCORE!', cx, y, '#ffd21f');
+    y += 22;
+  }
+  if (t > 0.7 && Math.floor(t * 2.5) % 2 === 0) {
+    ctx.font = monoFont(15);
+    drawShadowText('TAP TO PLAY AGAIN', cx, y + 16, '#6fb7ff');
+  }
+}
+
+// ---------- One frame ----------
+function render() {
+  ctx.save();
+  if (shakeTime > 0 && !reduceMotion) {
+    var shakeNow = shakeMag * (shakeTime / shakeTotal); // the shake fades out
+    ctx.translate((Math.random() * 2 - 1) * shakeNow, (Math.random() * 2 - 1) * shakeNow);
+  }
+  drawBackdrop();
+
+  // The toast is drawn first (behind ships and boss), so it can never cover a kanji the player has to read
+  drawToast();
+  drawBoss();
+
+  drawPlayerBullets();
+
+  // Enemies (+ lock-on brackets on the ship the cannons are lined up with)
+  for (var e = 0; e < enemies.length; e++) {
+    drawEnemy(enemies[e]);
+  }
+  aimEnemy = currentState === STATE_PLAYING ? findAimEnemy() : null;
+  if (aimEnemy) {
+    drawLockOn(aimEnemy);
+  }
+
+  drawEnemyBullets();
+  drawPowerups();
+
+  if (currentState !== STATE_GAME_OVER) {
+    drawDashGhosts();
+    drawShip();
+    drawShield();
+    drawDashCooldown();
+  }
+
+  drawParticles();
+  drawKanjiPops();
+  drawFloaters();
+  drawHurtVignette();
+
+  // White flash of a bomb
+  if (bombFlash > 0) {
+    ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(bombFlash / 0.4, 1) * 0.6 + ')';
+    ctx.fillRect(-24, -24, viewWidth + 48, viewHeight + 48);
+  }
+  drawScreenTint();
+
+  drawQuestion();
+  drawBossBar();
+  drawWaveBanner();
+  drawBanner();
+  drawStatusHud();
+  drawFirePaused();
+
+  if (currentState === STATE_PAUSED) {
+    drawOverlayText('PAUSED', 'PRESS RESUME TO CONTINUE', '#ffd21f');
+  } else if (currentState === STATE_STAGE_COMPLETE) {
+    drawStageClear();
+  } else if (currentState === STATE_GAME_OVER) {
+    drawGameOver();
+  }
+  ctx.restore();
 }
 
 // Floating "+points" texts
@@ -1315,107 +2044,4 @@ function drawFloaters() {
     drawShadowText(f.text, x, f.y, f.color);
   }
   ctx.globalAlpha = 1;
-}
-
-function render() {
-  ctx.save();
-  if (shakeTime > 0 && !reduceMotion) {
-    var shakeNow = shakeMag * (shakeTime / shakeTotal); // the shake fades out
-    ctx.translate((Math.random() * 2 - 1) * shakeNow, (Math.random() * 2 - 1) * shakeNow);
-  }
-  ctx.fillStyle = '#050508';
-  ctx.fillRect(-24, -24, viewWidth + 48, viewHeight + 48); // a little bigger than the screen, so a shake shows no gaps
-
-  // Stars
-  ctx.fillStyle = '#ffffff';
-  for (var i = 0; i < stars.length; i++) {
-    var star = stars[i];
-    ctx.fillRect(Math.round(star.x), Math.round(star.y), star.size, star.size);
-  }
-
-  // The toast is drawn first (behind ships and boss), so it can never cover a kanji the player has to read
-  drawToast();
-  drawBoss();
-
-  // Bullets
-  ctx.fillStyle = '#ffd21f';
-  for (var b = 0; b < bullets.length; b++) {
-    ctx.fillRect(Math.round(bullets[b].x) - 1, Math.round(bullets[b].y), 3, 10);
-  }
-
-  // Enemies
-  for (var e = 0; e < enemies.length; e++) {
-    drawEnemy(enemies[e]);
-  }
-
-  drawEnemyBullets();
-  drawPowerups();
-
-  if (currentState !== STATE_GAME_OVER) {
-    drawDashGhosts();
-    drawShip();
-    drawShield();
-    drawDashCooldown();
-  }
-
-  // Particles
-  for (var p = 0; p < particles.length; p++) {
-    ctx.globalAlpha = Math.max(0, Math.min(1, particles[p].life / particleLife)); // sparks fade out
-    ctx.fillStyle = particles[p].color;
-    ctx.fillRect(Math.round(particles[p].x), Math.round(particles[p].y), 3, 3);
-  }
-  ctx.globalAlpha = 1;
-  drawFloaters();
-
-  // Red flash when hurt
-  if (damageFlash > 0) {
-    ctx.fillStyle = 'rgba(255, 30, 70, ' + Math.min(damageFlash * 1.2, 0.3) + ')';
-    ctx.fillRect(0, 0, viewWidth, viewHeight);
-  }
-
-  // White flash of a bomb
-  if (bombFlash > 0) {
-    ctx.fillStyle = 'rgba(255, 255, 255, ' + Math.min(bombFlash / 0.4, 1) * 0.6 + ')';
-    ctx.fillRect(0, 0, viewWidth, viewHeight);
-  }
-
-  drawQuestion();
-  drawBossBar();
-  drawWaveBanner();
-  drawWeaponLabel();
-  drawBombStock();
-  drawPowerupStatus();
-  drawFirePaused();
-
-  if (currentState === STATE_PAUSED) {
-    drawOverlayText('PAUSED', 'Press RESUME to continue', '#ffd21f');
-  } else if (currentState === STATE_STAGE_COMPLETE) {
-    // Short celebration text; the results screen opens after STAGE_RESULTS_DELAY seconds
-    drawOverlayText(stageResult && stageResult.boss ? 'BOSS DEFEATED' : 'STAGE COMPLETE',
-      'ALL ' + stageWaves.length + ' WAVES CLEARED', '#5dff8a');
-    ctx.fillStyle = '#ffffff';
-    ctx.font = monoFont(14);
-    ctx.fillText('SCORE ' + score + '   BEST ' + bestScore, viewWidth / 2, viewHeight / 2 + 44);
-    if (stageResult) {
-      ctx.fillText('ACCURACY ' + stageResult.accuracy + '%   MAX COMBO x' + stageResult.maxCombo,
-        viewWidth / 2, viewHeight / 2 + 66);
-    }
-  } else if (currentState === STATE_GAME_OVER) {
-    var shownBest = gameMode === MODE_ENDLESS ? endlessBest : bestScore;
-    drawOverlayText('GAME OVER', 'SCORE ' + score + '   BEST ' + shownBest, '#ff6b86');
-    ctx.fillStyle = '#6fb7ff';
-    ctx.font = monoFont(14);
-    ctx.fillText('TAP THE SCREEN TO PLAY AGAIN', viewWidth / 2, viewHeight / 2 + 48);
-    var extraY = viewHeight / 2 + 72;
-    if (gameMode === MODE_ENDLESS) {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText('WAVE ' + (waveState.index + 1) + '   KILLS ' + endlessKills + '   COMBO x' + runStats.maxCombo, viewWidth / 2, extraY);
-      extraY += 24;
-    }
-    if (newBest) {
-      ctx.fillStyle = '#ffd21f';
-      ctx.fillText('NEW BEST SCORE!', viewWidth / 2, extraY);
-    }
-  }
-  ctx.restore();
 }

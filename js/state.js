@@ -6,6 +6,8 @@
 var appFooter = document.getElementById('appFooter');
 var mainMenuSection = document.getElementById('mainMenuSection');
 var gameSection = document.getElementById('gameSection');
+var hangarSection = document.getElementById('hangarSection');
+var hangarButton = document.getElementById('hangarButton');
 
 var startGameButton = document.getElementById('startGameButton');
 var kanjiCollectionButton = document.getElementById('kanjiCollectionButton');
@@ -95,6 +97,15 @@ var resultsMapButton = document.getElementById('resultsMapButton');
 var hpDisplay = document.getElementById('hpDisplay');
 var scoreDisplay = document.getElementById('scoreDisplay');
 var comboDisplay = document.getElementById('comboDisplay');
+var hpBarLag = document.getElementById('hpBarLag');
+var hudHp = document.getElementById('hudHp');
+var hudCombo = document.getElementById('hudCombo');
+var resCredits = document.getElementById('resCredits');
+var resCreditsTotal = document.getElementById('resCreditsTotal');
+var resPilotLevel = document.getElementById('resPilotLevel');
+var resPilotFill = document.getElementById('resPilotFill');
+var resPilotXp = document.getElementById('resPilotXp');
+var resLevelUp = document.getElementById('resLevelUp');
 
 var canvas = document.getElementById('gameCanvas');
 var ctx = canvas.getContext('2d');
@@ -125,11 +136,14 @@ var player = {
   aimX: 0,         // finger position where it last rested (anchor of the aim lock)
   aimTimer: 0,     // seconds the finger has rested on the anchor
   fireHeld: false, // true while shooting is allowed (finger resting for at least AIM_DELAY)
-  lastPointerX: 0  // latest finger position (used to re-anchor the control after a dash)
+  lastPointerX: 0, // latest finger position (used to re-anchor the control after a dash)
+  bank: 0,         // -1..1: how far the ship leans into its movement (drawing only)
+  prevX: 0         // x of the previous frame (to measure the ship's speed for the lean)
 };
 
-var stars = [];
-var particleLife = 0.5;       // seconds a spark lives (it fades out over this time)
+var keysDown = {};            // keyboard: keys held right now (arrows / A / D move, Z / J / Enter fire)
+var keyFireHeld = false;      // true while a keyboard fire key is held
+var overlayTime = 0;          // seconds since the STAGE CLEAR / GAME OVER overlay appeared (for its animation)
 var floaters = [];            // floating texts: { x, y, text, color, life }
 var shakeTime = 0;            // seconds of screen shake left
 var shakeTotal = 0.01;        // length of the current shake (for the fade out)
@@ -143,7 +157,7 @@ try {
 
 // Numbers of one run (added to the stage result)
 function newRunStats() {
-  return { correct: 0, wrong: 0, missed: 0, maxCombo: 0, shotsFired: 0, shotsHit: 0, bombsUsed: 0 };
+  return { correct: 0, wrong: 0, missed: 0, maxCombo: 0, shotsFired: 0, shotsHit: 0, bombsUsed: 0, crits: 0 };
 }
 
 var question = KANJI_LIST[0];
@@ -179,6 +193,7 @@ var flickTrail = [];      // recent finger positions: { t, x } (to detect a flic
 var lastKeyDir = 1;       // last direction pressed on the keyboard (a Space dash goes this way)
 var fireTimer = 0;
 var damageFlash = 0;
+var missedSerial = -1;   // questionSerial of the last question that got a wrong hit or a missed target (no critical then)
 var gameOverAt = 0;
 var bestScore = 0;
 var gameMode = MODE_CAMPAIGN; // MODE_CAMPAIGN or MODE_ENDLESS (set when a run starts)
@@ -219,6 +234,14 @@ try {
   if (debugParam && CAMPAIGN_STAGES[debugParam]) {
     debugStageId = debugParam;
   }
+} catch {
+  /* ignore: no test hook */
+}
+
+// Test hook: &boss=raijin (or oni / kitsune) makes every boss wave use that boss (see BOSS_TYPES)
+var debugBossId = null;
+try {
+  debugBossId = new URLSearchParams(window.location.search).get('boss');
 } catch {
   /* ignore: no test hook */
 }

@@ -115,7 +115,6 @@ function startEndless() {
 
 // A ship that is NOT the bonus kanji was shot down: points, combo, sometimes a heal or a capsule
 function endlessKill(enemy) {
-  burst(enemy.x, enemy.y + enemy.h / 2, '#ffb347');
   combo += 1;
   endlessKills += 1;
   if (combo > runStats.maxCombo) {
@@ -125,6 +124,11 @@ function endlessKill(enemy) {
   var points = Math.round(ENDLESS_KILL_POINTS * Math.min(combo, MAX_SCORE_MULTIPLIER) * kindScore);
   score += points;
   addFloater(enemy.x, enemy.y, '+' + points, '#ffb347');
+  if (isComboMilestone(combo)) {
+    showBanner('COMBO x' + combo, combo >= 30 ? 'UNSTOPPABLE!' : combo >= 15 ? 'ON FIRE!' : 'KEEP IT UP!',
+      combo >= 30 ? '#c58bff' : combo >= 15 ? '#ff9a3c' : '#ffd21f', 1.0);
+    playComboSound(Math.floor(combo / 5));
+  }
 
   // A long streak of kills heals the ship a little
   if (combo % ENDLESS_HEAL_COMBO === 0 && hp < combatStats.maxHp) {
@@ -136,6 +140,6 @@ function endlessKill(enemy) {
   if (endlessKills % ENDLESS_POWERUP_EVERY === 0) {
     dropPowerup(enemy.x, enemy.y);
   }
-  playTone(440 + Math.min(combo, 12) * 30, 0.05, 'square', 0.045);
+  playTone(440 + Math.min(combo, 12) * 30, 0.05, 'square', 0.03);
   updateHud();
 }
