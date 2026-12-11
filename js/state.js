@@ -157,7 +157,7 @@ try {
 
 // Numbers of one run (added to the stage result)
 function newRunStats() {
-  return { correct: 0, wrong: 0, missed: 0, maxCombo: 0, shotsFired: 0, shotsHit: 0, bombsUsed: 0 };
+  return { correct: 0, wrong: 0, missed: 0, maxCombo: 0, shotsFired: 0, shotsHit: 0, bombsUsed: 0, crits: 0 };
 }
 
 var question = KANJI_LIST[0];
@@ -193,6 +193,7 @@ var flickTrail = [];      // recent finger positions: { t, x } (to detect a flic
 var lastKeyDir = 1;       // last direction pressed on the keyboard (a Space dash goes this way)
 var fireTimer = 0;
 var damageFlash = 0;
+var missedSerial = -1;   // questionSerial of the last question that got a wrong hit or a missed target (no critical then)
 var gameOverAt = 0;
 var bestScore = 0;
 var gameMode = MODE_CAMPAIGN; // MODE_CAMPAIGN or MODE_ENDLESS (set when a run starts)
@@ -233,6 +234,14 @@ try {
   if (debugParam && CAMPAIGN_STAGES[debugParam]) {
     debugStageId = debugParam;
   }
+} catch {
+  /* ignore: no test hook */
+}
+
+// Test hook: &boss=raijin (or oni / kitsune) makes every boss wave use that boss (see BOSS_TYPES)
+var debugBossId = null;
+try {
+  debugBossId = new URLSearchParams(window.location.search).get('boss');
 } catch {
   /* ignore: no test hook */
 }

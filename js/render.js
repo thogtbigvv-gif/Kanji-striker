@@ -1404,6 +1404,30 @@ function drawEnemy(enemy) {
       }
     }
   }
+
+  // After a wrong answer: green brackets mark the ship that carried the right answer (a short lesson, not a hint)
+  if (enemy.reveal > 0 && isActiveTarget(enemy)) {
+    var fade = Math.min(1, enemy.reveal / 0.3);
+    var pad = 7 + Math.sin(totalTime * 14) * 2;
+    var bx = plateWidth / 2 + pad;
+    var top = plateTop - pad;
+    var bottom = plateTop + plateHeight + pad;
+    var arm = 9;
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = '#5dff8a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-bx, top + arm); ctx.lineTo(-bx, top); ctx.lineTo(-bx + arm, top);
+    ctx.moveTo(bx - arm, top); ctx.lineTo(bx, top); ctx.lineTo(bx, top + arm);
+    ctx.moveTo(-bx, bottom - arm); ctx.lineTo(-bx, bottom); ctx.lineTo(-bx + arm, bottom);
+    ctx.moveTo(bx - arm, bottom); ctx.lineTo(bx, bottom); ctx.lineTo(bx, bottom - arm);
+    ctx.stroke();
+    ctx.font = monoFont(9);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#5dff8a';
+    ctx.fillText('ANSWER', 0, bottom + 9);
+    ctx.globalAlpha = 1;
+  }
   ctx.restore();
 }
 
@@ -1500,7 +1524,7 @@ function drawWaveBanner() {
   ctx.font = monoFont(def.boss ? 38 : 34);
   drawShadowText(title, centerX - slide, centerY, def.boss ? (Math.floor(totalTime * 6) % 2 ? '#ff4d6d' : '#ffffff') : '#ffd21f', 3);
   ctx.font = monoFont(15);
-  drawShadowText(def.boss ? BOSS_NAME + ' APPROACHING' : def.name.toUpperCase(), centerX + slide, centerY + 30, '#ffffff');
+  drawShadowText(def.boss ? currentBossType().name + ' APPROACHING' : def.name.toUpperCase(), centerX + slide, centerY + 30, '#ffffff');
 
   if (waveState.index === 0 && (currentStage || gameMode === MODE_ENDLESS)) {
     ctx.font = monoFont(12);
@@ -1632,11 +1656,11 @@ function drawBoss() {
   if (!boss) {
     return;
   }
-  var colors = boss.flash > 0 ? BOSS_FLASH_COLORS : BOSS_COLORS[boss.phase - 1];
+  var colors = boss.flash > 0 ? BOSS_FLASH_COLORS : bossPalette();
   var left = Math.round(boss.x - BOSS_W / 2);
   var top = Math.round(boss.y);
   var coreY = top + 6.5 * BOSS_PIXEL;
-  var palette = BOSS_COLORS[boss.phase - 1];
+  var palette = bossPalette();
 
   // Engines on top and a pulsing core glow (additive light)
   ctx.globalCompositeOperation = 'lighter';
@@ -1653,11 +1677,15 @@ function drawBoss() {
   ctx.fillRect(boss.x + 2 * BOSS_PIXEL, top - fl, BOSS_PIXEL, fl);
   ctx.globalCompositeOperation = 'source-over';
 
-  if (boss.state === 'dying' && Math.floor(totalTime * 24) % 2 === 0) {
-    drawSprite(BOSS_PIXELS, BOSS_FLASH_COLORS, left, top, BOSS_PIXEL);
-  } else {
-    drawSprite(BOSS_PIXELS, colors, left, top, BOSS_PIXEL);
+  if (boss.alpha < 1) {
+    ctx.globalAlpha = Math.max(0, boss.alpha);
   }
+  if (boss.state === 'dying' && Math.floor(totalTime * 24) % 2 === 0) {
+    drawSprite(boss.type.pixels, BOSS_FLASH_COLORS, left, top, BOSS_PIXEL);
+  } else {
+    drawSprite(boss.type.pixels, colors, left, top, BOSS_PIXEL);
+  }
+  ctx.globalAlpha = 1;
 
   // Phase change: a bright pulse around the hull
   if (boss.phasePause > 0) {
@@ -1671,20 +1699,29 @@ function drawBoss() {
   drawBossLaser();
 }
 
-// The phase 3 laser: a blinking warning line first, then a burning beam
+// Lasers: a blinking warning line first, then a burning beam from a wing cannon
 function drawBossLaser() {
-  var laser = boss && boss.laser;
-  if (!laser) {
+  if (!boss) {
     return;
   }
+  for (var i = 0; i < boss.lasers.length; i++) {
+    drawOneLaser(boss.lasers[i]);
+  }
+  for (var k = 0; k < boss.strikes.length; k++) {
+    drawStrike(boss.strikes[k]);
+  }
+}
+
+function drawOneLaser(laser) {
   var startY = boss.y + BOSS_H - BOSS_PIXEL;
   var x = laser.x;
+  var rgb = '255, 45, 85';
   if (laser.state === 'warn') {
     var t = 1 - laser.timer / BOSS_LASER_WARN;
     var on = Math.floor(totalTime * (8 + t * 16)) % 2 === 0;
-    ctx.fillStyle = on ? 'rgba(255, 45, 85, 0.85)' : 'rgba(255, 45, 85, 0.3)';
+    ctx.fillStyle = 'rgba(' + rgb + ', ' + (on ? 0.85 : 0.3) + ')';
     ctx.fillRect(Math.round(x) - 1, startY, 2, viewHeight - startY);
-    ctx.fillStyle = 'rgba(255, 45, 85, 0.12)';
+    ctx.fillStyle = 'rgba(' + rgb + ', 0.12)';
     ctx.fillRect(Math.round(x - BOSS_LASER_WIDTH / 2), startY, BOSS_LASER_WIDTH, viewHeight - startY);
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = 'rgba(255, 120, 150, ' + (0.4 + t * 0.6) + ')';
@@ -1695,7 +1732,7 @@ function drawBossLaser() {
   } else {
     var w = BOSS_LASER_WIDTH * (0.85 + Math.random() * 0.3);
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255, 45, 85, 0.45)';
+    ctx.fillStyle = 'rgba(' + rgb + ', 0.45)';
     ctx.fillRect(x - w, startY, w * 2, viewHeight - startY);
     ctx.fillStyle = 'rgba(255, 120, 150, 0.9)';
     ctx.fillRect(x - w / 2, startY, w, viewHeight - startY);
@@ -1703,6 +1740,50 @@ function drawBossLaser() {
     ctx.fillRect(x - w / 5, startY, w / 2.5, viewHeight - startY);
     ctx.globalCompositeOperation = 'source-over';
   }
+}
+
+// Lightning strike: a yellow column with a pulsing target mark on the floor, then a jagged bolt from the top
+function drawStrike(s) {
+  var half = BOSS_STRIKE_WIDTH / 2;
+  if (s.state === 'warn') {
+    var t = 1 - s.timer / BOSS_STRIKE_WARN;
+    var on = Math.floor(totalTime * (8 + t * 18)) % 2 === 0;
+    ctx.fillStyle = 'rgba(255, 225, 77, ' + (0.06 + t * 0.12) + ')';
+    ctx.fillRect(Math.round(s.x - half), 0, BOSS_STRIKE_WIDTH, viewHeight);
+    ctx.strokeStyle = 'rgba(255, 225, 77, ' + (on ? 0.9 : 0.4) + ')';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(s.x - half, 0); ctx.lineTo(s.x - half, viewHeight);
+    ctx.moveTo(s.x + half, 0); ctx.lineTo(s.x + half, viewHeight);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // closing target mark near the ship's row
+    var markY = player.y + 14;
+    var r = half + 14 * (1 - t);
+    ctx.beginPath();
+    ctx.moveTo(s.x - r, markY); ctx.lineTo(s.x, markY - 6); ctx.lineTo(s.x + r, markY);
+    ctx.stroke();
+    return;
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = 'rgba(255, 225, 77, 0.25)';
+  ctx.fillRect(s.x - half, 0, BOSS_STRIKE_WIDTH, viewHeight);
+  ctx.beginPath();
+  var x = s.x;
+  ctx.moveTo(x, 0);
+  for (var y = 24; y < viewHeight; y += 24) {
+    x = s.x + (Math.random() - 0.5) * half * 1.4;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(s.x, viewHeight);
+  ctx.strokeStyle = 'rgba(255, 225, 77, 0.6)';
+  ctx.lineWidth = 10;
+  ctx.stroke();
+  ctx.strokeStyle = '#fff6c0';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.globalCompositeOperation = 'source-over';
 }
 
 // Boss life bar under the wave labels: name, phase marks, and a white "damage trail" that drains after a hit
@@ -1718,14 +1799,14 @@ function drawBossBar() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = 'bold 11px ' + KANJI_FONT;
-  drawShadowText(BOSS_GLYPH + ' ' + BOSS_NAME, viewWidth / 2, 11, '#ff9db0');
+  drawShadowText(boss.type.glyph + ' ' + boss.type.name, viewWidth / 2, 11, '#ff9db0');
   ctx.fillStyle = 'rgba(11, 11, 16, 0.9)';
   ctx.fillRect(left - 2, top - 2, width + 4, height + 4);
   var ratio = Math.max(0, boss.hp / boss.maxHp) * appear;
   var lag = Math.max(ratio, Math.max(0, boss.hpLag / boss.maxHp) * appear);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(left, top, Math.round(width * lag), height);
-  ctx.fillStyle = BOSS_COLORS[boss.phase - 1].R;
+  ctx.fillStyle = bossPalette().R;
   ctx.fillRect(left, top, Math.round(width * ratio), height);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
   ctx.fillRect(left, top, Math.round(width * ratio), 2);

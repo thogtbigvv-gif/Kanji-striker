@@ -233,6 +233,8 @@ function buildEnemy(data, isTarget, x, y, speed, motion, kind) {
     shooter: false,        // true = carries a gun (see Enemy fire)
     fireTimer: 0,          // seconds until the next shot (counts down only inside the firing zone)
     jinkDone: false,       // fast ships: the sideways jink happens once
+    seen: 0,               // seconds the ship has been readable (below the question banner): see CRIT_TIME
+    reveal: 0,             // seconds left of the 'this was the right one' marker after a wrong answer
     jinkWarn: 0,
     jinkTime: 0,
     jinkDir: 0,
@@ -343,6 +345,7 @@ function loseHp(amount, quiet, learningHit) {
   }
   hp -= amount;
   waveHpLost = true;
+  addFloater(player.x + 18, player.y - 52, '-' + amount + ' HP', '#ff4d6d');
   if (!learningHit) {
     powerLevel = Math.max(0, powerLevel - 1); // contact damage (crash / enemy shot) costs one P level; the combo reset already punishes a wrong answer
   }
@@ -380,7 +383,8 @@ function loseHp(amount, quiet, learningHit) {
   updateHud();
 }
 
-function correctHit(data, x, y, kind) {
+// crit (optional): true when the answer was a quick recall (see CRIT_TIME)
+function correctHit(data, x, y, kind, crit) {
   var levelBefore = weaponLevel();
   combo += 1;
   answered += 1;
@@ -392,9 +396,15 @@ function correctHit(data, x, y, kind) {
     runStats.maxCombo = combo;
   }
   var kindScore = (ENEMY_KINDS[kind] || ENEMY_KINDS.normal).score; // fast x1.5, big x2
-  var points = Math.round(10 * Math.min(combo, MAX_SCORE_MULTIPLIER) * kindScore);
+  var points = Math.round(10 * Math.min(combo, MAX_SCORE_MULTIPLIER) * kindScore * (crit ? CRIT_SCORE_MULT : 1));
   score += points;
-  addFloater(x, y, '+' + points, '#5dff8a');
+  if (crit) {
+    runStats.crits += 1;
+    critFx(x, y + ENEMY_HEIGHT / 2);
+    addFloater(x, y - 14, 'CRITICAL  +' + points, '#ffffff');
+  } else {
+    addFloater(x, y, '+' + points, '#5dff8a');
+  }
   addKanjiPop(data.kanji, data.meaning, x, y + ENEMY_HEIGHT / 2, '#ffd21f');
   if (isComboMilestone(combo)) {
     showBanner('COMBO x' + combo, combo >= 20 ? 'UNSTOPPABLE!' : combo >= 10 ? 'ON FIRE!' : 'NICE STREAK!',
@@ -432,13 +442,22 @@ function correctHit(data, x, y, kind) {
     playTone(1568, 0.14, 'square', 0.06, 0.26);
   }
   if (boss && boss.state === 'fight') {
-    damageBoss(BOSS_ANSWER_DAMAGE, true); // KANJI STRIKE: a correct answer hits the boss hard
+    damageBoss(BOSS_ANSWER_DAMAGE * (crit ? CRIT_BOSS_MULT : 1), true); // KANJI STRIKE: a correct answer hits the boss hard
   }
   if (answered % POWERUP_EVERY === 0) {
     dropPowerup(x, y);
   }
   pickQuestion();
   updateHud();
+}
+
+// After a wrong answer: every ship that carries the correct answer is marked for REVEAL_TIME seconds
+function revealTargets() {
+  for (var i = 0; i < enemies.length; i++) {
+    if (isActiveTarget(enemies[i])) {
+      enemies[i].reveal = REVEAL_TIME;
+    }
+  }
 }
 
 // After a wrong answer (or a missed target): the correct answer, its reading and meaning, and a short explanation.
@@ -460,6 +479,8 @@ function wrongHit(data) {
   adaptNote(false);
   srsQueueRetry(question.kanji);
   srsNoteConfusion(question.kanji, data.kanji);
+  missedSerial = questionSerial;
+  revealTargets();
   showWrongAnswerToast(data);
   loseHp(WRONG_HIT_DAMAGE, true, true);
   if (currentState !== STATE_GAME_OVER) {
@@ -475,6 +496,7 @@ function targetMissed(amount) {
   srsRecordAnswer(false);
   adaptNote(false);
   srsQueueRetry(question.kanji);
+  missedSerial = questionSerial;
   showWrongAnswerToast(question);
   targetLost = true; // the same question stays; a new target must come (next group or rescue ship)
   loseHp(amount, false, true);

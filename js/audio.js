@@ -156,6 +156,13 @@ function playComboSound(level) {
   playTone(base * 2, 0.18, 'square', 0.05, 0.21);
 }
 
+// Critical hit: a bright metallic ping over the explosion
+function playCritSound() {
+  playTone(1568, 0.05, 'square', 0.05, 0, 2093);
+  playTone(2093, 0.12, 'triangle', 0.06, 0.04, 3136);
+  playNoise(0.08, 0.05, 'highpass', 4000, 8000, 0);
+}
+
 function playPowerupSound() {
   playTone(660, 0.06, 'square', 0.05, 0, 990);
   playTone(990, 0.06, 'square', 0.05, 0.06, 1320);

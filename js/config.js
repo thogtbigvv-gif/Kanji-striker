@@ -572,3 +572,80 @@ var BOSS_LASER_WIDTH = 18;       // pixels
 var BOSS_PHASE_PAUSE = 1.2;      // seconds the boss stops attacking while it changes phase (its bullets are cleared)
 var BOSS_NAME = 'ONI SENTINEL';
 var BOSS_GLYPH = '鬼';       // 鬼 shown on the boss health bar
+
+// ---------- Combat feel (v0.15.0) ----------
+// CRITICAL (quick recall): the correct kanji destroyed within CRIT_TIME seconds after its ship became readable,
+// with no mistake on this question, is a critical hit: double points, more boss damage and a bigger blast.
+// It rewards knowing the kanji by heart, never shooting faster at random (a wrong hit cancels it).
+var CRIT_TIME = 2.4;          // seconds the target ship may have been on screen
+var CRIT_SCORE_MULT = 2;      // points of a critical answer
+var CRIT_BOSS_MULT = 1.5;     // boss damage of a critical answer (x BOSS_ANSWER_DAMAGE)
+var HITSTOP_CRIT = 0.07;      // a slightly longer freeze than an ordinary kill
+// After a wrong answer the correct ship is marked for a moment, so the mistake teaches the right kanji.
+var REVEAL_TIME = 1.6;        // seconds the correct ship is marked
+var BOSS_CHIP_TICK = 0.35;    // seconds: damage from ordinary bullets on the boss is shown as one number this often
+
+// ---------- Boss identities (v0.15.0) ----------
+// Three bosses, each with its own sprite (23 x 13 like BOSS_PIXELS, so BOSS_W / BOSS_H stay the same), colours,
+// movement and attack list. attacks[phase - 1] is a cycle: the boss uses its entries in order, one per volley.
+// Attack names (js/arcade.js): fan3, fan5, aimed2, aimed3, sweep, wave, laser, twinlaser, strike, strike2,
+// strike3, ring, wall. Every attack is telegraphed or slow enough to read.
+// Which boss: campaign world 1 / 2 / 3 / 4 / 5 = BOSS_ORDER[(world - 1) % 3]; endless: the 1st, 2nd, 3rd ... boss wave
+// cycles through BOSS_ORDER. Test link: add &boss=raijin (or oni / kitsune) to the page address.
+function mirrorBossRows(halves) {
+  return halves.map(function (row) {
+    return row + row.slice(0, row.length - 1).split('').reverse().join('');
+  });
+}
+var BOSS_ORDER = ['oni', 'raijin', 'kitsune'];
+var BOSS_TYPES = {
+  oni: {
+    id: 'oni', name: 'ONI SENTINEL', glyph: '鬼', down: 'SENTINEL DOWN',
+    pixels: BOSS_PIXELS, colors: BOSS_COLORS, cannons: BOSS_CANNON_X,
+    move: 'sway', sway: BOSS_SWAY_SPEED, interval: BOSS_FIRE_INTERVAL,
+    attacks: [['fan3'], ['fan5', 'sweep'], ['fan5', 'aimed3', 'laser']],
+    taunts: ['THE SENTINEL IS ENRAGED', 'FINAL FORM - WATCH THE LASER']
+  },
+  // The thunder drum battleship: slow and heavy, calls lightning down on the player's position
+  raijin: {
+    id: 'raijin', name: 'RAIJIN DREADNOUGHT', glyph: '雷', down: 'DREADNOUGHT SUNK',
+    pixels: mirrorBossRows([
+      '..GGG......D', '.GYYYG....DL', 'GYCWCYG..DLL', 'GYCCCYGDDRRW', '.GYYYGDRRRRL', '..GGGDRRDDRR',
+      '....DRRDCCDD', '...DRRDCCWCC', '..DRRRDDCCDD', '.DRLRRRDDDRR', 'DRRRDGGRRDDR', 'DRD..YG.DRRD',
+      '.D....Y..YD.'
+    ]),
+    colors: [
+      { R: '#2f8fff', D: '#163a7a', L: '#9fd0ff', W: '#ffffff', C: '#ffe14d', G: '#5b6a88', Y: '#ffe14d' },
+      { R: '#ffb020', D: '#7a4a08', L: '#ffe08a', W: '#ffffff', C: '#7af0ff', G: '#7a6a50', Y: '#7af0ff' },
+      { R: '#e8f4ff', D: '#4a5a88', L: '#ffffff', W: '#ffe14d', C: '#ff4dc4', G: '#2a3050', Y: '#ff4dc4' }
+    ],
+    cannons: [-8, 8],
+    move: 'sway', sway: [0.45, 0.65, 0.85], interval: [2.4, 2.0, 1.7],
+    attacks: [['aimed2', 'strike'], ['wave', 'strike2', 'fan5'], ['strike3', 'wave', 'aimed3', 'strike2']],
+    taunts: ['THE DRUMS ROLL - MIND THE LIGHTNING', 'STORM FORM - FIND THE GAP']
+  },
+  // The fox spirit: blinks across the screen and fills it with slow fox-fire walls and rings
+  kitsune: {
+    id: 'kitsune', name: 'KITSUNE PHANTOM', glyph: '狐', down: 'PHANTOM BANISHED',
+    pixels: mirrorBossRows([
+      '..L.........', '..LL........', '..LRL.......', '..LRRL....DD', '..DRRRLDDRRR', '...DRRRRRRRL',
+      '...DRRYYDRRR', '....DRRRRRCC', '.....DRRRCCW', '..G..DDRRRCC', '.GLG..DDRRRD', 'GL.LG...DDRD',
+      'L...LG....GD'
+    ]),
+    colors: [
+      { R: '#f4ecff', D: '#8a6ab8', L: '#ffffff', W: '#ffffff', C: '#ff6bd5', G: '#ff6bd5', Y: '#ff2d8a' },
+      { R: '#ff9a3c', D: '#8a3a0a', L: '#ffe0b0', W: '#ffffff', C: '#ffe14d', G: '#ffe14d', Y: '#ff2d2d' },
+      { R: '#7a5cff', D: '#2a1a6a', L: '#c8b8ff', W: '#ffffff', C: '#4dfff0', G: '#4dfff0', Y: '#4dfff0' }
+    ],
+    cannons: [-8, 8],
+    move: 'blink', sway: [0.3, 0.4, 0.5], interval: [2.1, 1.9, 1.7], blink: [3.4, 2.8, 2.2],
+    attacks: [['ring', 'aimed3'], ['wall', 'ring', 'aimed3'], ['twinlaser', 'ring', 'wall']],
+    taunts: ['THE FOX FIRE SPREADS', 'NINE TAILS - STAY BETWEEN THE BEAMS']
+  }
+};
+var BOSS_STRIKE_WARN = 0.85;    // seconds a lightning column is marked before it strikes
+var BOSS_STRIKE_TIME = 0.22;    // seconds the bolt burns
+var BOSS_STRIKE_WIDTH = 26;     // pixels
+var BOSS_STRIKE_SPACING = 100;  // pixels between columns of a double / triple strike
+var BOSS_ORB_SPEED = 150;       // slow fox-fire bullets (ring / wall)
+var BOSS_BLINK_FADE = 0.3;      // seconds the fox fades out (and again in) when it blinks

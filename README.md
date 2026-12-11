@@ -14,7 +14,13 @@
 - **Campaign:** 5 galaxies (JLPT N5 → N1), each with 5 stages: New Kanji, Review Run, Big Waves, Hard Fight and Boss Gate. Progress is saved by stage.
 - **Wave system:** Every stage is played in waves (introduction, formation attack, mixed attack, final wave).
 - **Enemy types:** Normal, fast, big (armored), and splitting ships.
-- **Boss fights:** The Boss Gate stage ends with the **ONI SENTINEL** mothership: a warning siren, three phases with their own attacks (fan shots, a sweeping volley, a telegraphed laser), a phase break, and a chain-explosion death. Kanji ships keep coming during the fight.
+- **Boss fights (v0.15.0: three bosses):** Every boss has its own ship, colours, movement and three phases of attacks, a warning siren, a phase break and a chain-explosion death. Kanji ships keep coming during the fight.
+  - **ONI SENTINEL** 鬼 (World 1): fan shots, a sweeping volley, a telegraphed laser.
+  - **RAIJIN DREADNOUGHT** 雷 (World 2): calls marked lightning columns down on your position, swinging bullet streams.
+  - **KITSUNE PHANTOM** 狐 (World 3): blinks across the screen, rings and walls of slow fox-fire with a gap, twin lasers.
+  - Worlds 4 and 5 repeat the order. ENDLESS cycles through all three boss waves.
+- **Critical hits (v0.15.0):** Destroy the correct kanji within 2.4 seconds of its ship appearing, without a mistake on that question, for a **CRITICAL**: double points and 1.5x boss damage. It rewards knowing a kanji by heart.
+- **Mistakes teach (v0.15.0):** After a wrong answer the ship with the right answer is marked with green brackets for a moment. Lost HP is shown as a number at the ship.
 - **Power-up capsules:** Shield (S), Slow time (T), Repair (R), Power (P) and Bomb (B). Fly into a capsule to collect it.
 - **Bombs:** Double tap the screen (or press `B`) to destroy every wrong ship and enemy bullet. The correct kanji ship survives, so you still have to answer.
 - **Dash:** Flick your finger sideways (or press `Space` / `Shift`) to dash. The ship is a ghost during the dash. Cooldown 1.2 s.
@@ -130,6 +136,7 @@ Add a stage id to the page address to play a locked stage while testing:
 
 - `index.html?stage=w1-s4` – World 1, stage 4 (shooter enemies)
 - `index.html?stage=w1-s5` – World 1, stage 5 (boss fight)
+- `index.html?stage=w1-s5&boss=raijin` – the same fight against another boss (`oni`, `raijin` or `kitsune`)
 
 ---
 
@@ -176,6 +183,16 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 - Fix: a ship escaping in ENDLESS no longer plays the hurt sound twice.
 
 ---
+
+### v0.15.0 – Combat and bosses
+
+- **Three bosses** instead of one: ONI SENTINEL, RAIJIN DREADNOUGHT (lightning strikes marked on the floor before they fall, pendulum streams) and KITSUNE PHANTOM (blinks, fox-fire rings, walls with a gap, twin lasers). Each has its own sprite, colours, movement, attack cycle per phase and phase messages. The boss of a campaign world is `BOSS_ORDER[(world - 1) % 3]`; ENDLESS cycles through them. All boss settings are in `BOSS_TYPES` in `js/config.js`.
+- **Critical hits** for a quick correct answer (`CRIT_TIME`, `CRIT_SCORE_MULT`, `CRIT_BOSS_MULT`): star-burst effect, ping sound, double points. A wrong hit on the question cancels it.
+- **After a wrong answer** the correct ship is marked for `REVEAL_TIME` seconds (green brackets, "ANSWER").
+- **Damage numbers:** "-10 HP" at the ship when hurt; bullet damage on a boss is shown as one number every `BOSS_CHIP_TICK` seconds.
+- **Mobile:** the game screen ignores browser gestures (no pinch zoom, double-tap zoom or pull-to-refresh while playing); `overscroll-behavior: none` on the page.
+- **Look:** the HANGAR is a spec-sheet list (colour tick, hairline dividers, angled buttons) and the results screen is a readout on rules instead of a grid of boxes.
+- Files: `js/config.js`, `js/arcade.js` (boss attack library), `js/render.js`, `js/game.js`, `js/enemies.js`, `js/fx.js`, `js/audio.js`, `js/state.js`, `css/base.css`, `css/arcade.css`, `css/hangar.css`, `index.html`, `sw.js` (cache name). No new files; saved data keys are unchanged.
 
 ### v0.14.0 – Arcade evolution
 
@@ -289,4 +306,4 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ## 📌 Version
 
-Current version: **v0.14.0** (shown in the footer of the menu).
+Current version: **v0.15.0** (shown in the footer of the menu).

@@ -290,3 +290,49 @@
     transition: none;
   }
 }
+
+/* v0.15.0: the whole game screen ignores browser gestures (pinch, double-tap zoom, pull-to-refresh);
+   its buttons still work as normal taps */
+#gameSection {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+/* v0.15.0: results as an arcade readout instead of a grid of boxes.
+   Stats sit on hairline rules; blocks are sections with a title rule, not framed cards. */
+.results-stats {
+  gap: 0;
+  border-top: 1px solid #2a2a3a;
+  border-bottom: 1px solid #2a2a3a;
+}
+
+.results-stats .stat {
+  background: none;
+  border: 0;
+  padding: 8px 4px;
+}
+
+.results-stats .stat:not(.stat-wide):not(:nth-child(3n+2)) {
+  box-shadow: inset 1px 0 0 #22222f;
+}
+
+.results-stats .stat-wide {
+  border-bottom: 1px solid #22222f;
+}
+
+.results-stats .stat-wide .stat-value {
+  font-size: 2rem;
+  letter-spacing: 2px;
+  text-shadow: 0 0 14px rgba(255, 210, 31, 0.35), 2px 2px 0 #000;
+}
+
+.results-block {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 70%);
+  border: 0;
+  border-top: 2px solid var(--c-gold);
+  padding: 10px 2px 4px;
+}
+
+.results-block.results-credits {
+  border-top-color: #66e0ff;
+}

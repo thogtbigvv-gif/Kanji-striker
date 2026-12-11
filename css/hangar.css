@@ -61,9 +61,10 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   overflow-y: auto;
   touch-action: pan-y;
+  overscroll-behavior: contain;
   padding: 2px;
 }
 
@@ -73,16 +74,15 @@
   grid-template-columns: 38px 1fr auto;
   align-items: center;
   gap: 10px;
-  padding: 8px 8px 8px 8px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
-  border: 2px solid #26263a;
-  border-left: 4px solid var(--up-color);
+  padding: 10px 4px 10px 10px;
+  /* a spec-sheet line, not a card: a thin colour tick on the left and a hairline divider below */
+  background: linear-gradient(90deg, color-mix(in srgb, var(--up-color) 10%, transparent), transparent 45%);
+  border-bottom: 1px solid #22222f;
+  box-shadow: inset 3px 0 0 var(--up-color);
 }
 
 .upgrade-row.is-max {
-  border-color: #3a3424;
-  border-left-color: var(--up-color);
-  background: linear-gradient(90deg, rgba(255, 210, 31, 0.08), rgba(255, 210, 31, 0.01));
+  background: linear-gradient(90deg, rgba(255, 210, 31, 0.12), transparent 60%);
 }
 
 .upgrade-row.is-bought {
@@ -104,7 +104,8 @@
   font-size: 0.85rem;
   color: #000;
   background-color: var(--up-color);
-  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.3), inset 3px 3px 0 rgba(255, 255, 255, 0.35);
+  /* angled badge (cut corners) instead of a plain square */
+  clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
 }
 
 .upgrade-body {
@@ -167,7 +168,7 @@
   color: #66e0ff;
   background-color: #0d1a22;
   border: 2px solid #2f6f88;
-  box-shadow: 0 3px 0 #153848;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   cursor: pointer;
 }
 
@@ -175,12 +176,11 @@
   color: #000;
   background-color: #5dff8a;
   border-color: #b8ffcc;
-  box-shadow: 0 3px 0 #1f7a3a;
 }
 
 .upgrade-buy:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: none;
+  transform: translateY(2px);
+  filter: brightness(1.2);
 }
 
 .upgrade-buy:disabled {

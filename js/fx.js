@@ -169,6 +169,21 @@ function explodeEnemyFx(enemy, accent) {
   explodeFx(enemy.x, enemy.y + enemy.h / 2, [def.colors.B, def.colors.L, def.colors.D, '#0e1120'], def.scale, accent);
 }
 
+// A critical (quick recall) answer: a white star burst with cross-shaped rays, two rings and a faint gold flash
+function critFx(x, y) {
+  addFlash(x, y, 56, '#ffffff', 0.18);
+  addRing(x, y, 70, '#ffffff', 0.35, 4);
+  addRing(x, y, 110, '#ffd21f', 0.55, 2);
+  var rays = fxBudget(16);
+  for (var i = 0; i < rays; i++) {
+    var a = (i / rays) * Math.PI * 2;
+    var sp = i % 4 === 0 ? 420 : 200 + Math.random() * 80; // four long rays make a star shape
+    addParticle('spark', x, y, Math.cos(a) * sp, Math.sin(a) * sp, 0.3, i % 2 ? '#ffd21f' : '#ffffff', 2.5, 4, 0);
+  }
+  flashScreen('255, 220, 120', 0.12, 0.2);
+  playCritSound();
+}
+
 // The boss blows up: several explosions, a huge ring and a white-out
 function bigExplosionFx(x, y, colors) {
   explodeFx(x, y, colors, 2.4, '#ffffff');

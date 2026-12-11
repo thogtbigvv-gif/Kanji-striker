@@ -390,6 +390,12 @@ function moveEnemy(enemy, index, dt, scale, speedFactor) {
   if (enemy.hitFlash > 0) {
     enemy.hitFlash -= dt;
   }
+  if (enemy.reveal > 0) {
+    enemy.reveal -= dt;
+  }
+  if (enemy.y > KANJI_VISIBLE_Y) {
+    enemy.seen += dt;
+  }
   updateJink(enemy, dt, speedFactor);
   // A cracked armoured ship trails smoke
   var kindDef = ENEMY_KINDS[enemy.kind];
@@ -551,7 +557,7 @@ function resolveBulletHits() {
         b.dead = true;
         runStats.shotsHit += 1;
         if (Math.random() < 0.5) {
-          impactFx(b.x, Math.max(boss.y + BOSS_H * 0.4, b.y), BOSS_COLORS[boss.phase - 1].L);
+          impactFx(b.x, Math.max(boss.y + BOSS_H * 0.4, b.y), bossPalette().L);
         }
         damageBoss(BOSS_SHOT_DAMAGE * combatStats.weaponDamage, false);
       }
@@ -574,11 +580,12 @@ function resolveBulletHits() {
     var wasCorrect = isActiveTarget(target);
     target.dead = true;
     if (wasCorrect) {
-      explodeEnemyFx(target, '#5dff8a');
+      var crit = gameMode !== MODE_ENDLESS && target.seen <= CRIT_TIME && missedSerial !== questionSerial;
+      explodeEnemyFx(target, crit ? '#ffffff' : '#5dff8a');
       addRing(target.x, target.y + target.h / 2, 56, '#5dff8a', 0.45, 3);
       playExplosionSound(target.kind === 'big' ? 2 : 1);
-      hitStop(HITSTOP_KILL);
-      correctHit(target.data, target.x, target.y, target.kind);
+      hitStop(crit ? HITSTOP_CRIT : HITSTOP_KILL);
+      correctHit(target.data, target.x, target.y, target.kind, crit);
     } else if (gameMode === MODE_ENDLESS) {
       explodeEnemyFx(target, '#ffb347');
       playExplosionSound(target.kind === 'mini' ? 0 : target.kind === 'big' ? 2 : 1);
