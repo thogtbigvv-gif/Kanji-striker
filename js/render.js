@@ -490,12 +490,30 @@ function describeKanjiReview(review) {
   return text;
 }
 
+function makeCollectionHeading(level) {
+  var heading = makeEl('p', 'collection-heading');
+  var world = null;
+  for (var w = 0; w < WORLD_DEFS.length; w++) {
+    if (WORLD_DEFS[w].jlpt === level) {
+      world = WORLD_DEFS[w];
+    }
+  }
+  heading.textContent = world ? 'WORLD ' + world.id + '  ' + level + '  ' + world.name.toUpperCase() : level;
+  return heading;
+}
+
 function buildCollection() {
   clearChildren(collectionGrid);
 
   var collected = 0;
+  var lastLevel = null;
   for (var i = 0; i < KANJI_LIST.length; i++) {
     var item = KANJI_LIST[i];
+    // A heading row before the first kanji of every JLPT level (= every world)
+    if (item.jlpt !== lastLevel) {
+      lastLevel = item.jlpt;
+      collectionGrid.appendChild(makeCollectionHeading(item.jlpt));
+    }
     var entry = progress[item.kanji];
     var hits = entry && typeof entry.hits === 'number' ? entry.hits : 0;
 

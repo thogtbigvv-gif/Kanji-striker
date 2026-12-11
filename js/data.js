@@ -8,7 +8,7 @@
 //   jlpt        - JLPT level (string)
 //   onyomi      - on readings in katakana (array)
 //   kunyomi     - kun readings in hiragana, okurigana in ( ) (array, may be empty)
-//   vocabulary  - [{ word, reading, meaning }]   (2-3 common N5 words, meaning in Mongolian)
+//   vocabulary  - [{ word, reading, meaning }]   (2-4 common words, meaning in Mongolian)
 //   examples    - [{ sentence, reading, meaning }] (reading = hiragana, meaning = Mongolian)
 var KANJI_LIST = [
   {
@@ -492,6 +492,489 @@ var KANJI_LIST = [
     examples: [
       { sentence: 'ここに立ってください。', reading: 'ここにたってください。', meaning: 'Энд зогсоорой.' }
     ]
+  },
+  // ---------- World 2: N4 (v0.16.0) ----------
+  // Ten kanji per stage, in theme groups: time and seasons, colours and nature, everyday verbs, places and qualities.
+  // Every meaning is different from every other meaning in the list, so a question always has exactly one answer.
+  {
+    kanji: '春', meaning: 'Хавар', jlpt: 'N4',
+    onyomi: ['シュン'], kunyomi: ['はる'],
+    vocabulary: [
+      { word: '春', reading: 'はる', meaning: 'Хавар' },
+      { word: '春休み', reading: 'はるやすみ', meaning: 'Хаврын амралт' },
+      { word: '青春', reading: 'せいしゅん', meaning: 'Залуу нас' }
+    ],
+    examples: [
+      { sentence: '春になると花がさきます。', reading: 'はるになるとはながさきます。', meaning: 'Хавар болохоор цэцэг цэцэглэдэг.' }
+    ]
+  },
+  {
+    kanji: '夏', meaning: 'Зун', jlpt: 'N4',
+    onyomi: ['カ', 'ゲ'], kunyomi: ['なつ'],
+    vocabulary: [
+      { word: '夏', reading: 'なつ', meaning: 'Зун' },
+      { word: '夏休み', reading: 'なつやすみ', meaning: 'Зуны амралт' },
+      { word: '初夏', reading: 'しょか', meaning: 'Зуны эхэн' }
+    ],
+    examples: [
+      { sentence: '夏はとても暑いです。', reading: 'なつはとてもあついです。', meaning: 'Зун их халуун байдаг.' }
+    ]
+  },
+  {
+    kanji: '秋', meaning: 'Намар', jlpt: 'N4',
+    onyomi: ['シュウ'], kunyomi: ['あき'],
+    vocabulary: [
+      { word: '秋', reading: 'あき', meaning: 'Намар' },
+      { word: '秋分', reading: 'しゅうぶん', meaning: 'Намрын өдөр шөнийн тэгшитгэл' },
+      { word: '春夏秋冬', reading: 'しゅんかしゅうとう', meaning: 'Дөрвөн улирал' }
+    ],
+    examples: [
+      { sentence: '秋はすずしいです。', reading: 'あきはすずしいです。', meaning: 'Намар сэрүүн байдаг.' }
+    ]
+  },
+  {
+    kanji: '冬', meaning: 'Өвөл', jlpt: 'N4',
+    onyomi: ['トウ'], kunyomi: ['ふゆ'],
+    vocabulary: [
+      { word: '冬', reading: 'ふゆ', meaning: 'Өвөл' },
+      { word: '冬休み', reading: 'ふゆやすみ', meaning: 'Өвлийн амралт' },
+      { word: '冬眠', reading: 'とうみん', meaning: 'Өвлийн нойр' }
+    ],
+    examples: [
+      { sentence: '冬は雪がふります。', reading: 'ふゆはゆきがふります。', meaning: 'Өвөл цас ордог.' }
+    ]
+  },
+  {
+    kanji: '朝', meaning: 'Өглөө', jlpt: 'N4',
+    onyomi: ['チョウ'], kunyomi: ['あさ'],
+    vocabulary: [
+      { word: '朝', reading: 'あさ', meaning: 'Өглөө' },
+      { word: '毎朝', reading: 'まいあさ', meaning: 'Өглөө бүр' },
+      { word: '朝食', reading: 'ちょうしょく', meaning: 'Өглөөний хоол' }
+    ],
+    examples: [
+      { sentence: '朝、六時に起きます。', reading: 'あさ、ろくじにおきます。', meaning: 'Өглөө зургаан цагт босдог.' }
+    ]
+  },
+  {
+    kanji: '昼', meaning: 'Үд', jlpt: 'N4',
+    onyomi: ['チュウ'], kunyomi: ['ひる'],
+    vocabulary: [
+      { word: '昼', reading: 'ひる', meaning: 'Үд' },
+      { word: '昼ご飯', reading: 'ひるごはん', meaning: 'Үдийн хоол' },
+      { word: '昼休み', reading: 'ひるやすみ', meaning: 'Үдийн завсарлага' }
+    ],
+    examples: [
+      { sentence: '昼ご飯を食べましょう。', reading: 'ひるごはんをたべましょう。', meaning: 'Үдийн хоол идэцгээе.' }
+    ]
+  },
+  {
+    kanji: '夜', meaning: 'Шөнө', jlpt: 'N4',
+    onyomi: ['ヤ'], kunyomi: ['よる', 'よ'],
+    vocabulary: [
+      { word: '夜', reading: 'よる', meaning: 'Шөнө' },
+      { word: '今夜', reading: 'こんや', meaning: 'Өнөө орой' },
+      { word: '夜中', reading: 'よなか', meaning: 'Шөнө дунд' }
+    ],
+    examples: [
+      { sentence: '夜はしずかです。', reading: 'よるはしずかです。', meaning: 'Шөнө нам гүм байдаг.' }
+    ]
+  },
+  {
+    kanji: '夕', meaning: 'Орой', jlpt: 'N4',
+    onyomi: ['セキ'], kunyomi: ['ゆう'],
+    vocabulary: [
+      { word: '夕方', reading: 'ゆうがた', meaning: 'Үдэш' },
+      { word: '夕食', reading: 'ゆうしょく', meaning: 'Оройн хоол' },
+      { word: '夕日', reading: 'ゆうひ', meaning: 'Жаргах нар' }
+    ],
+    examples: [
+      { sentence: '夕方に家へ帰ります。', reading: 'ゆうがたにいえへかえります。', meaning: 'Үдэш гэртээ харьдаг.' }
+    ]
+  },
+  {
+    kanji: '早', meaning: 'Эрт', jlpt: 'N4',
+    onyomi: ['ソウ'], kunyomi: ['はや(い)'],
+    vocabulary: [
+      { word: '早い', reading: 'はやい', meaning: 'Эрт, хурдан' },
+      { word: '早口', reading: 'はやくち', meaning: 'Хурдан ярих' },
+      { word: '早朝', reading: 'そうちょう', meaning: 'Үүр цайх үе' }
+    ],
+    examples: [
+      { sentence: '今日は早く起きました。', reading: 'きょうははやくおきました。', meaning: 'Өнөөдөр эрт боссон.' }
+    ]
+  },
+  {
+    kanji: '明', meaning: 'Гэгээтэй', jlpt: 'N4',
+    onyomi: ['メイ', 'ミョウ'], kunyomi: ['あか(るい)', 'あ(ける)'],
+    vocabulary: [
+      { word: '明るい', reading: 'あかるい', meaning: 'Гэгээтэй' },
+      { word: '明日', reading: 'あした', meaning: 'Маргааш' },
+      { word: '説明', reading: 'せつめい', meaning: 'Тайлбар' }
+    ],
+    examples: [
+      { sentence: 'この部屋は明るいです。', reading: 'このへやはあかるいです。', meaning: 'Энэ өрөө гэгээтэй.' }
+    ]
+  },
+  {
+    kanji: '赤', meaning: 'Улаан', jlpt: 'N4',
+    onyomi: ['セキ'], kunyomi: ['あか', 'あか(い)'],
+    vocabulary: [
+      { word: '赤い', reading: 'あかい', meaning: 'Улаан' },
+      { word: '赤ちゃん', reading: 'あかちゃん', meaning: 'Нялх хүүхэд' },
+      { word: '赤道', reading: 'せきどう', meaning: 'Экватор' }
+    ],
+    examples: [
+      { sentence: '赤いりんごを買いました。', reading: 'あかいりんごをかいました。', meaning: 'Улаан алим худалдаж авлаа.' }
+    ]
+  },
+  {
+    kanji: '青', meaning: 'Цэнхэр', jlpt: 'N4',
+    onyomi: ['セイ'], kunyomi: ['あお', 'あお(い)'],
+    vocabulary: [
+      { word: '青い', reading: 'あおい', meaning: 'Цэнхэр' },
+      { word: '青空', reading: 'あおぞら', meaning: 'Цэлмэг тэнгэр' },
+      { word: '青年', reading: 'せいねん', meaning: 'Залуу эр' }
+    ],
+    examples: [
+      { sentence: '空が青いです。', reading: 'そらがあおいです。', meaning: 'Тэнгэр цэнхэр байна.' }
+    ]
+  },
+  {
+    kanji: '黒', meaning: 'Хар', jlpt: 'N4',
+    onyomi: ['コク'], kunyomi: ['くろ', 'くろ(い)'],
+    vocabulary: [
+      { word: '黒い', reading: 'くろい', meaning: 'Хар' },
+      { word: '黒板', reading: 'こくばん', meaning: 'Самбар' },
+      { word: '黒字', reading: 'くろじ', meaning: 'Ашиг' }
+    ],
+    examples: [
+      { sentence: '黒いねこがいます。', reading: 'くろいねこがいます。', meaning: 'Хар муур байна.' }
+    ]
+  },
+  {
+    kanji: '色', meaning: 'Өнгө', jlpt: 'N4',
+    onyomi: ['ショク', 'シキ'], kunyomi: ['いろ'],
+    vocabulary: [
+      { word: '色', reading: 'いろ', meaning: 'Өнгө' },
+      { word: '景色', reading: 'けしき', meaning: 'Байгалийн үзэмж' },
+      { word: '黄色', reading: 'きいろ', meaning: 'Шар' }
+    ],
+    examples: [
+      { sentence: '好きな色は何ですか。', reading: 'すきないろはなんですか。', meaning: 'Таны дуртай өнгө юу вэ?' }
+    ]
+  },
+  {
+    kanji: '海', meaning: 'Далай', jlpt: 'N4',
+    onyomi: ['カイ'], kunyomi: ['うみ'],
+    vocabulary: [
+      { word: '海', reading: 'うみ', meaning: 'Далай' },
+      { word: '海外', reading: 'かいがい', meaning: 'Гадаад орон' },
+      { word: '日本海', reading: 'にほんかい', meaning: 'Японы тэнгис' }
+    ],
+    examples: [
+      { sentence: '夏に海で泳ぎます。', reading: 'なつにうみでおよぎます。', meaning: 'Зун далайд сэлдэг.' }
+    ]
+  },
+  {
+    kanji: '風', meaning: 'Салхи', jlpt: 'N4',
+    onyomi: ['フウ', 'フ'], kunyomi: ['かぜ'],
+    vocabulary: [
+      { word: '風', reading: 'かぜ', meaning: 'Салхи' },
+      { word: '台風', reading: 'たいふう', meaning: 'Хар салхи' },
+      { word: '風呂', reading: 'ふろ', meaning: 'Ванн' }
+    ],
+    examples: [
+      { sentence: '今日は風が強いです。', reading: 'きょうはかぜがつよいです。', meaning: 'Өнөөдөр салхи хүчтэй байна.' }
+    ]
+  },
+  {
+    kanji: '牛', meaning: 'Үхэр', jlpt: 'N4',
+    onyomi: ['ギュウ'], kunyomi: ['うし'],
+    vocabulary: [
+      { word: '牛', reading: 'うし', meaning: 'Үхэр' },
+      { word: '牛肉', reading: 'ぎゅうにく', meaning: 'Үхрийн мах' },
+      { word: '牛乳', reading: 'ぎゅうにゅう', meaning: 'Сүү' }
+    ],
+    examples: [
+      { sentence: '牛が草を食べています。', reading: 'うしがくさをたべています。', meaning: 'Үхэр өвс идэж байна.' }
+    ]
+  },
+  {
+    kanji: '鳥', meaning: 'Шувуу', jlpt: 'N4',
+    onyomi: ['チョウ'], kunyomi: ['とり'],
+    vocabulary: [
+      { word: '鳥', reading: 'とり', meaning: 'Шувуу' },
+      { word: '小鳥', reading: 'ことり', meaning: 'Жижиг шувуу' },
+      { word: '白鳥', reading: 'はくちょう', meaning: 'Хун' }
+    ],
+    examples: [
+      { sentence: '木の上に鳥がいます。', reading: 'きのうえにとりがいます。', meaning: 'Модон дээр шувуу байна.' }
+    ]
+  },
+  {
+    kanji: '肉', meaning: 'Мах', jlpt: 'N4',
+    onyomi: ['ニク'], kunyomi: [],
+    vocabulary: [
+      { word: '肉', reading: 'にく', meaning: 'Мах' },
+      { word: '豚肉', reading: 'ぶたにく', meaning: 'Гахайн мах' },
+      { word: '筋肉', reading: 'きんにく', meaning: 'Булчин' }
+    ],
+    examples: [
+      { sentence: '肉と野菜を食べます。', reading: 'にくとやさいをたべます。', meaning: 'Мах, ногоо иднэ.' }
+    ]
+  },
+  {
+    kanji: '茶', meaning: 'Цай', jlpt: 'N4',
+    onyomi: ['チャ', 'サ'], kunyomi: [],
+    vocabulary: [
+      { word: 'お茶', reading: 'おちゃ', meaning: 'Цай' },
+      { word: '茶色', reading: 'ちゃいろ', meaning: 'Бор өнгө' },
+      { word: '喫茶店', reading: 'きっさてん', meaning: 'Кафе' }
+    ],
+    examples: [
+      { sentence: 'お茶をどうぞ。', reading: 'おちゃをどうぞ。', meaning: 'Цай уугаарай.' }
+    ]
+  },
+  {
+    kanji: '歩', meaning: 'Алхах', jlpt: 'N4',
+    onyomi: ['ホ', 'ブ'], kunyomi: ['ある(く)', 'あゆ(む)'],
+    vocabulary: [
+      { word: '歩く', reading: 'あるく', meaning: 'Алхах' },
+      { word: '散歩', reading: 'さんぽ', meaning: 'Зугаалга' },
+      { word: '歩道', reading: 'ほどう', meaning: 'Явган хүний зам' }
+    ],
+    examples: [
+      { sentence: '駅まで歩きます。', reading: 'えきまであるきます。', meaning: 'Буудал хүртэл алхана.' }
+    ]
+  },
+  {
+    kanji: '走', meaning: 'Гүйх', jlpt: 'N4',
+    onyomi: ['ソウ'], kunyomi: ['はし(る)'],
+    vocabulary: [
+      { word: '走る', reading: 'はしる', meaning: 'Гүйх' },
+      { word: '走者', reading: 'そうしゃ', meaning: 'Гүйгч' },
+      { word: '競走', reading: 'きょうそう', meaning: 'Уралдаан' }
+    ],
+    examples: [
+      { sentence: '毎朝、公園を走ります。', reading: 'まいあさ、こうえんをはしります。', meaning: 'Өглөө бүр цэцэрлэгт хүрээлэнд гүйдэг.' }
+    ]
+  },
+  {
+    kanji: '起', meaning: 'Босох', jlpt: 'N4',
+    onyomi: ['キ'], kunyomi: ['お(きる)', 'お(こす)'],
+    vocabulary: [
+      { word: '起きる', reading: 'おきる', meaning: 'Босох' },
+      { word: '起こす', reading: 'おこす', meaning: 'Сэрээх' },
+      { word: '早起き', reading: 'はやおき', meaning: 'Эрт босох' }
+    ],
+    examples: [
+      { sentence: '毎日七時に起きます。', reading: 'まいにちしちじにおきます。', meaning: 'Өдөр бүр долоон цагт босдог.' }
+    ]
+  },
+  {
+    kanji: '帰', meaning: 'Буцах', jlpt: 'N4',
+    onyomi: ['キ'], kunyomi: ['かえ(る)'],
+    vocabulary: [
+      { word: '帰る', reading: 'かえる', meaning: 'Буцах' },
+      { word: '帰国', reading: 'きこく', meaning: 'Эх орондоо буцах' },
+      { word: '日帰り', reading: 'ひがえり', meaning: 'Нэг өдрийн аялал' }
+    ],
+    examples: [
+      { sentence: '早く家に帰りたいです。', reading: 'はやくいえにかえりたいです。', meaning: 'Гэртээ эрт харимаар байна.' }
+    ]
+  },
+  {
+    kanji: '売', meaning: 'Зарах', jlpt: 'N4',
+    onyomi: ['バイ'], kunyomi: ['う(る)'],
+    vocabulary: [
+      { word: '売る', reading: 'うる', meaning: 'Зарах' },
+      { word: '売り場', reading: 'うりば', meaning: 'Худалдааны тасаг' },
+      { word: '売店', reading: 'ばいてん', meaning: 'Мухлаг' }
+    ],
+    examples: [
+      { sentence: 'この店は本を売っています。', reading: 'このみせはほんをうっています。', meaning: 'Энэ дэлгүүр ном зардаг.' }
+    ]
+  },
+  {
+    kanji: '持', meaning: 'Барих', jlpt: 'N4',
+    onyomi: ['ジ'], kunyomi: ['も(つ)'],
+    vocabulary: [
+      { word: '持つ', reading: 'もつ', meaning: 'Барих, авч явах' },
+      { word: '気持ち', reading: 'きもち', meaning: 'Сэтгэл' },
+      { word: '金持ち', reading: 'かねもち', meaning: 'Баян хүн' }
+    ],
+    examples: [
+      { sentence: 'かさを持っていますか。', reading: 'かさをもっていますか。', meaning: 'Шүхэр авч явж байна уу?' }
+    ]
+  },
+  {
+    kanji: '借', meaning: 'Зээлж авах', jlpt: 'N4',
+    onyomi: ['シャク'], kunyomi: ['か(りる)'],
+    vocabulary: [
+      { word: '借りる', reading: 'かりる', meaning: 'Зээлж авах' },
+      { word: '借金', reading: 'しゃっきん', meaning: 'Өр' },
+      { word: '借り物', reading: 'かりもの', meaning: 'Зээлсэн зүйл' }
+    ],
+    examples: [
+      { sentence: '図書館で本を借ります。', reading: 'としょかんでほんをかります。', meaning: 'Номын сангаас ном зээлж авна.' }
+    ]
+  },
+  {
+    kanji: '貸', meaning: 'Зээлдүүлэх', jlpt: 'N4',
+    onyomi: ['タイ'], kunyomi: ['か(す)'],
+    vocabulary: [
+      { word: '貸す', reading: 'かす', meaning: 'Зээлдүүлэх' },
+      { word: '貸し出し', reading: 'かしだし', meaning: 'Зээлүүлэх үйлчилгээ' },
+      { word: '賃貸', reading: 'ちんたい', meaning: 'Түрээс' }
+    ],
+    examples: [
+      { sentence: 'ペンを貸してください。', reading: 'ぺんをかしてください。', meaning: 'Үзгээ зээлүүлээч.' }
+    ]
+  },
+  {
+    kanji: '歌', meaning: 'Дуу', jlpt: 'N4',
+    onyomi: ['カ'], kunyomi: ['うた', 'うた(う)'],
+    vocabulary: [
+      { word: '歌', reading: 'うた', meaning: 'Дуу' },
+      { word: '歌う', reading: 'うたう', meaning: 'Дуулах' },
+      { word: '歌手', reading: 'かしゅ', meaning: 'Дуучин' }
+    ],
+    examples: [
+      { sentence: 'みんなで歌を歌いましょう。', reading: 'みんなでうたをうたいましょう。', meaning: 'Бүгдээрээ дуу дуулцгаая.' }
+    ]
+  },
+  {
+    kanji: '写', meaning: 'Хуулах', jlpt: 'N4',
+    onyomi: ['シャ'], kunyomi: ['うつ(す)', 'うつ(る)'],
+    vocabulary: [
+      { word: '写真', reading: 'しゃしん', meaning: 'Гэрэл зураг' },
+      { word: '写す', reading: 'うつす', meaning: 'Хуулах' },
+      { word: '写真家', reading: 'しゃしんか', meaning: 'Гэрэл зурагчин' }
+    ],
+    examples: [
+      { sentence: 'ここで写真をとってもいいですか。', reading: 'ここでしゃしんをとってもいいですか。', meaning: 'Энд зураг авч болох уу?' }
+    ]
+  },
+  {
+    kanji: '家', meaning: 'Гэр', jlpt: 'N4',
+    onyomi: ['カ', 'ケ'], kunyomi: ['いえ', 'や'],
+    vocabulary: [
+      { word: '家', reading: 'いえ', meaning: 'Гэр' },
+      { word: '家族', reading: 'かぞく', meaning: 'Гэр бүл' },
+      { word: '作家', reading: 'さっか', meaning: 'Зохиолч' }
+    ],
+    examples: [
+      { sentence: '私の家は駅の近くです。', reading: 'わたしのいえはえきのちかくです。', meaning: 'Миний гэр буудлын ойролцоо.' }
+    ]
+  },
+  {
+    kanji: '店', meaning: 'Дэлгүүр', jlpt: 'N4',
+    onyomi: ['テン'], kunyomi: ['みせ'],
+    vocabulary: [
+      { word: '店', reading: 'みせ', meaning: 'Дэлгүүр' },
+      { word: '店員', reading: 'てんいん', meaning: 'Худалдагч' },
+      { word: '店長', reading: 'てんちょう', meaning: 'Дэлгүүрийн эрхлэгч' }
+    ],
+    examples: [
+      { sentence: 'あの店は安いです。', reading: 'あのみせはやすいです。', meaning: 'Тэр дэлгүүр хямд.' }
+    ]
+  },
+  {
+    kanji: '町', meaning: 'Хотхон', jlpt: 'N4',
+    onyomi: ['チョウ'], kunyomi: ['まち'],
+    vocabulary: [
+      { word: '町', reading: 'まち', meaning: 'Хотхон' },
+      { word: '町長', reading: 'ちょうちょう', meaning: 'Хотхоны дарга' },
+      { word: '下町', reading: 'したまち', meaning: 'Хотын хуучин хэсэг' }
+    ],
+    examples: [
+      { sentence: '小さい町に住んでいます。', reading: 'ちいさいまちにすんでいます。', meaning: 'Жижиг хотхонд амьдардаг.' }
+    ]
+  },
+  {
+    kanji: '館', meaning: 'Танхим', jlpt: 'N4',
+    onyomi: ['カン'], kunyomi: ['やかた'],
+    vocabulary: [
+      { word: '図書館', reading: 'としょかん', meaning: 'Номын сан' },
+      { word: '映画館', reading: 'えいがかん', meaning: 'Кино театр' },
+      { word: '大使館', reading: 'たいしかん', meaning: 'Элчин сайдын яам' }
+    ],
+    examples: [
+      { sentence: '映画館で映画を見ました。', reading: 'えいがかんでえいがをみました。', meaning: 'Кино театрт кино үзлээ.' }
+    ]
+  },
+  {
+    kanji: '病', meaning: 'Өвчин', jlpt: 'N4',
+    onyomi: ['ビョウ'], kunyomi: ['やまい', 'や(む)'],
+    vocabulary: [
+      { word: '病気', reading: 'びょうき', meaning: 'Өвчин' },
+      { word: '病院', reading: 'びょういん', meaning: 'Эмнэлэг' },
+      { word: '病人', reading: 'びょうにん', meaning: 'Өвчтөн' }
+    ],
+    examples: [
+      { sentence: '病気で学校を休みました。', reading: 'びょうきでがっこうをやすみました。', meaning: 'Өвдөөд сургуулиасаа чөлөө авсан.' }
+    ]
+  },
+  {
+    kanji: '医', meaning: 'Эмч', jlpt: 'N4',
+    onyomi: ['イ'], kunyomi: [],
+    vocabulary: [
+      { word: '医者', reading: 'いしゃ', meaning: 'Эмч' },
+      { word: '医学', reading: 'いがく', meaning: 'Анагаах ухаан' },
+      { word: '歯医者', reading: 'はいしゃ', meaning: 'Шүдний эмч' }
+    ],
+    examples: [
+      { sentence: '医者に行ったほうがいいです。', reading: 'いしゃにいったほうがいいです。', meaning: 'Эмчид очсон нь дээр.' }
+    ]
+  },
+  {
+    kanji: '新', meaning: 'Шинэ', jlpt: 'N4',
+    onyomi: ['シン'], kunyomi: ['あたら(しい)', 'あら(た)'],
+    vocabulary: [
+      { word: '新しい', reading: 'あたらしい', meaning: 'Шинэ' },
+      { word: '新聞', reading: 'しんぶん', meaning: 'Сонин' },
+      { word: '新年', reading: 'しんねん', meaning: 'Шинэ жил' }
+    ],
+    examples: [
+      { sentence: '新しいくつを買いました。', reading: 'あたらしいくつをかいました。', meaning: 'Шинэ гутал худалдаж авлаа.' }
+    ]
+  },
+  {
+    kanji: '古', meaning: 'Хуучин', jlpt: 'N4',
+    onyomi: ['コ'], kunyomi: ['ふる(い)'],
+    vocabulary: [
+      { word: '古い', reading: 'ふるい', meaning: 'Хуучин' },
+      { word: '中古', reading: 'ちゅうこ', meaning: 'Хэрэглэсэн бараа' },
+      { word: '古代', reading: 'こだい', meaning: 'Эртний үе' }
+    ],
+    examples: [
+      { sentence: 'この町は古いです。', reading: 'このまちはふるいです。', meaning: 'Энэ хотхон хуучин.' }
+    ]
+  },
+  {
+    kanji: '近', meaning: 'Ойр', jlpt: 'N4',
+    onyomi: ['キン'], kunyomi: ['ちか(い)'],
+    vocabulary: [
+      { word: '近い', reading: 'ちかい', meaning: 'Ойр' },
+      { word: '近所', reading: 'きんじょ', meaning: 'Хөрш зэргэлдээ' },
+      { word: '最近', reading: 'さいきん', meaning: 'Сүүлийн үед' }
+    ],
+    examples: [
+      { sentence: '駅は近いですか。', reading: 'えきはちかいですか。', meaning: 'Буудал ойрхон уу?' }
+    ]
+  },
+  {
+    kanji: '遠', meaning: 'Хол', jlpt: 'N4',
+    onyomi: ['エン', 'オン'], kunyomi: ['とお(い)'],
+    vocabulary: [
+      { word: '遠い', reading: 'とおい', meaning: 'Хол' },
+      { word: '遠足', reading: 'えんそく', meaning: 'Сургуулийн аялал' },
+      { word: '永遠', reading: 'えいえん', meaning: 'Мөнх' }
+    ],
+    examples: [
+      { sentence: '学校は家から遠いです。', reading: 'がっこうはいえからとおいです。', meaning: 'Сургууль гэрээс хол.' }
+    ]
   }
 ];
 var KANJI_BY_CHAR = {}; // kanji character -> its entry in KANJI_LIST (used to load a stage's kanji)
@@ -525,9 +1008,12 @@ var STAGE_DEFS = [
   { kind: 'boss', name: 'Boss Gate' }
 ];
 
-// Kanji available for each world. Only World 1 has data so far (the current kanji list).
-// Other worlds stay empty until verified kanji data is added; they are marked "not ready".
-var WORLD_KANJI = { 1: KANJI_LIST.map(function (item) { return item.kanji; }) };
+// Kanji available for each world, by JLPT level, in list order (World 1 = N5, World 2 = N4).
+// Worlds without data stay empty until verified kanji data is added; they are marked "not ready".
+function kanjiOfLevel(level) {
+  return KANJI_LIST.filter(function (item) { return item.jlpt === level; }).map(function (item) { return item.kanji; });
+}
+var WORLD_KANJI = { 1: kanjiOfLevel('N5'), 2: kanjiOfLevel('N4') };
 
 var CAMPAIGN_WORLDS = [];
 var CAMPAIGN_STAGES = {}; // stage id -> stage

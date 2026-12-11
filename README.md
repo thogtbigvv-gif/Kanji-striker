@@ -33,7 +33,7 @@
 - **Mobile-first design:** Optimized for portrait smartphone browsers with responsive Canvas rendering.
 - **Zero dependencies:** Pure **HTML5, CSS3 and Vanilla JavaScript**. No frameworks, no npm, no build tools.
 
-> Note: Only **World 1 (N5)** has kanji data so far (40 kanji, used in stages 1–4; stage 5 is the Boss Gate). Worlds 2–5 are marked "not ready" until their kanji are added.
+> Note: **World 1 (N5)** and **World 2 (N4)** have kanji data (40 kanji each, 10 new kanji in each of stages 1–4; stage 5 is the Boss Gate). Worlds 3–5 are marked "not ready" until their kanji are added. A world uses the kanji of its own JLPT level only (`WORLD_KANJI` in `js/data.js`).
 
 ---
 
@@ -184,6 +184,14 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ---
 
+### v0.16.0 – World 2 (N4)
+
+- **World 2 "Rising Galaxy" is playable:** 40 N4 kanji with meaning (Mongolian), on / kun readings, 3 common words and an example sentence each. Stage 1: time and seasons (春 夏 秋 冬 朝 昼 夜 夕 早 明); stage 2: colours and nature (赤 青 黒 色 海 風 牛 鳥 肉 茶); stage 3: everyday verbs (歩 走 起 帰 売 持 借 貸 歌 写); stage 4: places and qualities (家 店 町 館 病 医 新 古 近 遠). Its Boss Gate is the RAIJIN DREADNOUGHT.
+- No meaning appears twice in the whole list (World 1 included), so every question has exactly one right answer.
+- World 1 now takes only the N5 kanji, so N4 kanji never appear in World 1 stages. ENDLESS uses the kanji of every unlocked stage, as before.
+- The kanji collection shows a heading for each world.
+- Files: `js/data.js` (kanji and `WORLD_KANJI`), `js/render.js` and `css/arcade.css` (collection headings), `index.html` (version), `sw.js` (cache name). Saved data is unchanged; World 1 progress carries over and World 2 opens after the World 1 Boss Gate.
+
 ### v0.15.0 – Combat and bosses
 
 - **Three bosses** instead of one: ONI SENTINEL, RAIJIN DREADNOUGHT (lightning strikes marked on the floor before they fall, pendulum streams) and KITSUNE PHANTOM (blinks, fox-fire rings, walls with a gap, twin lasers). Each has its own sprite, colours, movement, attack cycle per phase and phase messages. The boss of a campaign world is `BOSS_ORDER[(world - 1) % 3]`; ENDLESS cycles through them. All boss settings are in `BOSS_TYPES` in `js/config.js`.
@@ -306,4 +314,4 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ## 📌 Version
 
-Current version: **v0.15.0** (shown in the footer of the menu).
+Current version: **v0.16.0** (shown in the footer of the menu).
