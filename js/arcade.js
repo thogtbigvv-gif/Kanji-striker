@@ -335,7 +335,7 @@ function bossBusy() {
 
 function spawnBoss() {
   var type = currentBossType();
-  var hp = BOSS_HP;
+  var hp = Math.round(BOSS_HP * (gameMode === MODE_ENDLESS || !currentStage ? 1 : worldTuning(currentStage.worldId).bossHp));
   boss = {
     type: type,
     x: viewWidth / 2,
@@ -358,6 +358,8 @@ function spawnBoss() {
     alpha: 1,         // the fox fades while it blinks
     blink: null,      // { state: 'out' | 'in', timer, toX }
     blinkTimer: type.blink ? type.blink[0] : 0,
+    core: 0,          // seconds the core stays open (a correct answer opens it)
+    coreTold: false,  // the 'CORE OPEN' hint was shown
     chip: 0,          // damage of ordinary bullets not yet shown as a number
     chipTimer: 0
   };
@@ -483,6 +485,7 @@ function updateBoss(dt, speedFactor) {
       var amplitude = Math.max(0, (viewWidth - BOSS_W) / 2 - 6);
       boss.x = viewWidth / 2 + amplitude * Math.sin(boss.swayPhase);
     }
+    boss.core = Math.max(0, boss.core - dt);
     boss.fireTimer -= dt * speedFactor;
     if (boss.fireTimer <= 0 && !boss.stream) {
       bossFire();
@@ -505,6 +508,33 @@ function cancelBossAttacks() {
   boss.lasers = [];
   boss.strikes = [];
   boss.stream = null;
+}
+
+// A correct answer opens the armour: for BOSS_CORE_TIME seconds bullets do real damage
+function openBossCore() {
+  if (!boss || boss.state !== 'fight') {
+    return;
+  }
+  boss.core = BOSS_CORE_TIME;
+  addRing(boss.x, boss.y + BOSS_H * 0.5, 60, bossPalette().C, 0.4, 3);
+  if (!boss.coreTold) {
+    boss.coreTold = true;
+    showBanner('CORE OPEN', 'SHOOT THE BOSS NOW', bossPalette().C, 1.2);
+  }
+}
+
+// A wrong answer lets the boss repair itself a little, but never back into an earlier phase. The core closes.
+function repairBoss() {
+  if (!boss || boss.state !== 'fight') {
+    return;
+  }
+  boss.core = 0;
+  var top = boss.maxHp * (boss.phase === 1 ? 1 : boss.phase === 2 ? 0.66 : 0.33);
+  var healed = Math.min(BOSS_WRONG_REPAIR, top - boss.hp);
+  if (healed > 0) {
+    boss.hp += healed;
+    addFloater(boss.x, boss.y + BOSS_H, 'BOSS +' + Math.round(healed), '#ff6b86');
+  }
 }
 
 // big = true for answers and bombs (sparks + sound + a number), false for ordinary bullets (added to the chip number)

@@ -1722,7 +1722,37 @@ function drawBoss() {
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  drawBossArmor(top);
   drawBossLaser();
+}
+
+// Closed core: a plated arc under the hull. Open core: a bright ring that shrinks while the time runs out.
+function drawBossArmor(top) {
+  if (boss.state !== 'fight' || boss.alpha < 0.5) {
+    return;
+  }
+  var cy = top + BOSS_H * 0.45;
+  var r = BOSS_W * 0.56;
+  if (boss.core > 0) {
+    var left = boss.core / BOSS_CORE_TIME;
+    ctx.beginPath();
+    ctx.arc(boss.x, top + 6.5 * BOSS_PIXEL, 26, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left);
+    ctx.strokeStyle = '#0b0b10'; // dark edge, so the ring reads on a white hull too
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.strokeStyle = '#ffd21f';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    return;
+  }
+  ctx.strokeStyle = 'rgba(174, 182, 198, ' + (boss.flash > 0 ? 0.95 : 0.5) + ')';
+  ctx.lineWidth = 3;
+  for (var i = 0; i < 5; i++) {
+    var from = Math.PI * (0.16 + i * 0.14);
+    ctx.beginPath();
+    ctx.arc(boss.x, cy, r, from, from + Math.PI * 0.11);
+    ctx.stroke();
+  }
 }
 
 // Lasers: a blinking warning line first, then a burning beam from a wing cannon

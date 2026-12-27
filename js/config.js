@@ -401,16 +401,15 @@ STAGE_TUNING[5] = { speed: 1.1, gap: 0.9, sway: 1.0, extraGroups: [], specials: 
 var DEFAULT_TUNING = { speed: 1.0, gap: 1.0, sway: 1.0, extraGroups: [], specials: [], paths: [], pathChance: 0 };
 
 // ---------- Endless mode (v0.7.0) ----------
-// Every ship that appears can be shot down. The ship that carries the kanji of the question bar is the BONUS target.
+// The ship that carries the kanji of the question bar is the BONUS target. Other ships may be shot when no BONUS kanji is waiting.
 // Waves never stop: speed, group size, special ships and enemy fire all grow with the wave number.
-var ENDLESS_ESCAPE_DAMAGE = 4;    // HP lost when a ship reaches the bottom (the small mini ships of a splitter are free)
+var ENDLESS_ESCAPE_DAMAGE = 10;    // HP lost when the BONUS kanji reaches the bottom (other ships may pass for free, as in the campaign)
 var ENDLESS_KILL_POINTS = 4;      // base points of a normal ship (x combo multiplier x ship kind); a BONUS kanji gives 10
-var ENDLESS_HEAL_COMBO = 10;      // every this many kills in a row heal the ship (campaign uses COMBO_HEAL_EVERY)
 var ENDLESS_POWERUP_EVERY = 8;    // a capsule drops every this many ordinary kills (BONUS kanji use POWERUP_EVERY)
 var ENDLESS_BOSS_EVERY = 5;       // every 5th wave is a boss wave
 var ENDLESS_SPEED_START = 62;     // ship speed of wave 1 (pixels per second at the reference height)
-var ENDLESS_SPEED_STEP = 5;       // speed added by every wave
-var ENDLESS_SPEED_MAX = 150;      // the speed never grows past this
+var ENDLESS_SPEED_STEP = 7;       // speed added by every wave
+var ENDLESS_SPEED_MAX = 210;      // the speed never grows past this
 var ENDLESS_WAVE_NAMES = ['Warm Up', 'Rush Hour', 'Swarm', 'Crossfire', 'Meteor Storm', 'Overdrive'];
 
 // ---------- Polish: screen shake, floating points, master volume (v0.7.1) ----------
@@ -652,3 +651,40 @@ var BOSS_STRIKE_WIDTH = 26;     // pixels
 var BOSS_STRIKE_SPACING = 100;  // pixels between columns of a double / triple strike
 var BOSS_ORB_SPEED = 150;       // slow fox-fire bullets (ring / wall)
 var BOSS_BLINK_FADE = 0.3;      // seconds the fox fades out (and again in) when it blinks
+
+// ---------- Knowledge first (v0.18.0) ----------
+// Play-tests with simulated players showed that shooting everything without reading a kanji could clear stages, beat a
+// boss and out-score a good player in ENDLESS. These rules make the kanji the thing that decides.
+// 1. Always a choice: a target never flies alone, a wrong ship comes with it (or the next group comes sooner).
+var CHOICE_ENABLED = true;
+var CHOICE_ZONE = 0.6;             // a wrong ship above this part of the screen counts as a choice
+var CHOICE_ESCORT_LIFT = 26;       // pixels the escort starts above its target
+// 2. Guessing: a second wrong shot at the SAME question (the right ship is already marked) costs more HP.
+var WRONG_REPEAT_DAMAGE = 15;
+// 3. A critical hit is recall, not luck: after a wrong or missed answer this many correct answers give no critical.
+var CRIT_FOCUS_ANSWERS = 2;
+// 4. Look-alikes: once a kanji is known, wrong ships often carry one that looks similar (see LOOKALIKE_GROUPS in data.js).
+var LOOKALIKE_CHANCE = 0.4;
+// 5. Boss core: the hull is armoured. A correct answer opens the core for a moment, and only then bullets really hurt.
+var BOSS_CORE_TIME = 2.5;          // seconds the core stays open after a correct answer
+var BOSS_CORE_SHOT_MULT = 1.6;     // bullet damage while the core is open
+var BOSS_ARMOR_SHOT_MULT = 0.2;    // bullet damage while it is closed
+var BOSS_SECOND_TRY_MULT = 0.4;    // strike damage of an answer that needed a second try (its core stays closed too)
+var BOSS_WRONG_REPAIR = 8;         // HP the boss repairs after a wrong answer (never back into an earlier phase)
+// 6. ENDLESS: only BONUS kanji build the combo (so also the weapon and the healing). A wrong ship shot while the bonus
+//    kanji is on screen breaks the chain a little and costs ENDLESS_WRONG_DAMAGE HP, unless it was in the way or already
+//    low (then it was self-defence). Ships that pass by cost nothing, only a lost BONUS kanji does.
+var ENDLESS_CHAIN_BREAK = 2;
+var ENDLESS_WRONG_DAMAGE = 5;
+var ENDLESS_DAMAGE_GROWTH = 0.12;  // both losses grow by this share per wave, so even a very good run ends at some point
+var ENDLESS_DEFENCE_Y = 0.55;      // below this part of the screen every ship may be shot without losing the chain
+// 7. Later worlds are a little harder (the player has upgrades by then). Values multiply STAGE_TUNING / STAGE_FIRE / BOSS_HP.
+var WORLD_TUNING = {
+  1: { speed: 1,    gap: 1,    fire: 1,    bossHp: 0.8 },
+  2: { speed: 1.04, gap: 0.97, fire: 1.1,  bossHp: 0.9 },
+  3: { speed: 1.08, gap: 0.94, fire: 1.2,  bossHp: 1 }
+};
+
+function worldTuning(worldId) {
+  return WORLD_TUNING[worldId] || WORLD_TUNING[3];
+}

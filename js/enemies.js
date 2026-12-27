@@ -165,6 +165,33 @@ function pickQuestion() {
   srsOnQuestion(); // the review system starts timing this question
 }
 
+// Sometimes a wrong ship carries a kanji that looks like the answer. Only when the answer is past its first meetings
+// (LEARN_HINT_HITS) and only with kanji the player has already met, so it trains telling them apart, not luck.
+function pickLookalike(onScreen) {
+  if (challenge || !question || !LOOKALIKES[question.kanji] || Math.random() >= LOOKALIKE_CHANCE) {
+    return null;
+  }
+  var known = progress[question.kanji];
+  if (!known || !(known.hits >= LEARN_HINT_HITS)) {
+    return null;
+  }
+  var list = LOOKALIKES[question.kanji].filter(function (c) {
+    var met = progress[c];
+    return !onScreen[c] && (decoyPool.indexOf(KANJI_BY_CHAR[c]) !== -1 || (met && met.hits > 0));
+  });
+  return list.length > 0 ? KANJI_BY_CHAR[list[Math.floor(Math.random() * list.length)]] : null;
+}
+
+// True when a wrong ship is flying where the player can choose between it and the target
+function choiceOnScreen() {
+  for (var i = 0; i < enemies.length; i++) {
+    if (!enemies[i].dead && !isActiveTarget(enemies[i]) && enemies[i].y < viewHeight * CHOICE_ZONE) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // A wrong-answer kanji that is not the question and not already on screen
 function pickDecoy() {
   var onScreen = {};
@@ -173,6 +200,10 @@ function pickDecoy() {
     if (!enemies[i].dead) {
       onScreen[enemies[i].data.kanji] = true;
     }
+  }
+  var similar = pickLookalike(onScreen);
+  if (similar !== null) {
+    return similar;
   }
   var pool = [];
   for (i = 0; i < decoyPool.length; i++) {
@@ -415,6 +446,7 @@ function correctHit(data, x, y, kind, crit) {
       combo >= 20 ? '#c58bff' : combo >= 10 ? '#ff9a3c' : '#ffd21f', 1.1);
     playComboSound(Math.floor(combo / 5));
   }
+  critLock = Math.max(0, critLock - 1);
   recordHit(data.kanji);
   noteRunKanji(data.kanji, true);
   srsRecordAnswer(true);
@@ -446,7 +478,13 @@ function correctHit(data, x, y, kind, crit) {
     playTone(1568, 0.14, 'square', 0.06, 0.26);
   }
   if (boss && boss.state === 'fight') {
-    damageBoss(BOSS_ANSWER_DAMAGE * (crit ? CRIT_BOSS_MULT : 1), true); // KANJI STRIKE: a correct answer hits the boss hard
+    // KANJI STRIKE: a correct answer hits the boss hard and opens its core for the bullets.
+    // After a mistake on the same question the strike is weak and the core stays closed: guessing does not beat a boss.
+    var firstTry = missedSerial !== questionSerial;
+    damageBoss(BOSS_ANSWER_DAMAGE * (crit ? CRIT_BOSS_MULT : firstTry ? 1 : BOSS_SECOND_TRY_MULT), true);
+    if (firstTry) {
+      openBossCore();
+    }
   }
   medalsOnAnswer(crit);
   if (answered % POWERUP_EVERY === 0) {
@@ -484,10 +522,14 @@ function wrongHit(data) {
   adaptNote(false);
   srsQueueRetry(question.kanji);
   srsNoteConfusion(question.kanji, data.kanji);
+  var again = wrongSerial === questionSerial; // the right ship was already marked: this was a guess
+  wrongSerial = questionSerial;
   missedSerial = questionSerial;
+  critLock = CRIT_FOCUS_ANSWERS;
   revealTargets();
   showWrongAnswerToast(data);
-  loseHp(WRONG_HIT_DAMAGE, true, true);
+  repairBoss();
+  loseHp(again ? WRONG_REPEAT_DAMAGE : WRONG_HIT_DAMAGE, true, true);
   if (currentState !== STATE_GAME_OVER) {
     playWrongSound();
   }
@@ -502,6 +544,7 @@ function targetMissed(amount) {
   adaptNote(false);
   srsQueueRetry(question.kanji);
   missedSerial = questionSerial;
+  critLock = CRIT_FOCUS_ANSWERS;
   showWrongAnswerToast(question);
   targetLost = true; // the same question stays; a new target must come (next group or rescue ship)
   loseHp(amount, false, true);

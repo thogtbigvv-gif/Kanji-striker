@@ -6,7 +6,7 @@
      { v: 1, got: { <medal id>: <time earned (ms)> } }
    RESET PROGRESS clears it. A locked stage opened with ?stage= (a test link) earns no medals. */
 
-// Rewards add up to 1625 CR, about a sixth of what every upgrade costs together (9000 CR): a nice boost,
+// Rewards add up to 1875 CR, about a fifth of what every upgrade costs together (9000 CR): a nice boost,
 // never a shortcut past the pilot levels that gate the upgrades.
 var MEDAL_DEFS = [
   { id: 'first', icon: '一', name: 'FIRST STRIKE', desc: 'Анхны канжигаа зөв буудах', cr: 25 },
@@ -22,6 +22,7 @@ var MEDAL_DEFS = [
   { id: 'kitsune', icon: '狐', name: 'SPIRIT HUNTER', desc: 'KITSUNE PHANTOM-ыг ялах', cr: 150 },
   { id: 'world1', icon: '壱', name: 'N5 CLEARED', desc: 'World 1-ийн бүх үеийг давах', cr: 150 },
   { id: 'world2', icon: '弐', name: 'N4 CLEARED', desc: 'World 2-ын бүх үеийг давах', cr: 200 },
+  { id: 'world3', icon: '参', name: 'N3 CLEARED', desc: 'World 3-ын бүх үеийг давах', cr: 250 },
   { id: 'collect20', icon: '集', name: 'COLLECTOR', desc: '20 канжи цуглуулах', cr: 50 },
   { id: 'collect60', icon: '蔵', name: 'ARCHIVIST', desc: '60 канжи цуглуулах', cr: 150 },
   { id: 'endless10', icon: '宙', name: 'DEEP SPACE', desc: 'ENDLESS-д 10-р долгионд хүрэх', cr: 100 },
@@ -180,6 +181,9 @@ function medalsCheckTotals() {
   }
   if (worldCleared(2)) {
     grantMedal('world2');
+  }
+  if (worldCleared(3)) {
+    grantMedal('world3');
   }
 }
 
