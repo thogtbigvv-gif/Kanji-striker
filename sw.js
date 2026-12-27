@@ -9,7 +9,7 @@
 // Your progress is NOT stored here (it lives in localStorage), so an update never touches it.
 // When you add or rename a file, add it to APP_FILES and change the number in CACHE_NAME.
 
-var CACHE_NAME = 'kanji-striker-v0.17.0';
+var CACHE_NAME = 'kanji-striker-v0.18.0';
 
 var APP_FILES = [
   './',

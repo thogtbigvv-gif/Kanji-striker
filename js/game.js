@@ -95,6 +95,8 @@ function beginRun() {
 
   resetBattlefield();
   runStats = newRunStats();
+  critLock = 0;
+  wrongSerial = -1;
   medalsRunStart();
   musicPlay('battle');
   musicSetIntensity(0);
@@ -470,13 +472,7 @@ function updateEnemies(dt, scale, speedFactor) {
       var escapedTarget = isActiveTarget(enemy);
       enemy.dead = true;
       if (escapedTarget) {
-        targetMissed(gameMode === MODE_ENDLESS ? ENDLESS_ESCAPE_DAMAGE : TARGET_ESCAPE_DAMAGE);
-        if (currentState === STATE_GAME_OVER) {
-          return true;
-        }
-      } else if (gameMode === MODE_ENDLESS && enemy.kind !== 'mini') {
-        // endless mode: every ship that gets past you costs a little HP
-        loseHp(ENDLESS_ESCAPE_DAMAGE);
+        targetMissed(gameMode === MODE_ENDLESS ? endlessDamage(ENDLESS_ESCAPE_DAMAGE) : TARGET_ESCAPE_DAMAGE);
         if (currentState === STATE_GAME_OVER) {
           return true;
         }
@@ -542,7 +538,8 @@ function resolveBulletHits() {
       // A bullet fired for an OLD question flies through every ship: the question changed while it was in the
       // air, so the player can be neither punished for it nor rewarded by it. A new question must be answered
       // with a bullet fired after the player could read it (otherwise a leftover bullet scores a kanji for free).
-      if (gameMode !== MODE_ENDLESS && b.qid !== questionSerial) {
+      // (ENDLESS: ordinary ships can always be hit, only the BONUS kanji needs a fresh bullet.)
+      if (b.qid !== questionSerial && (gameMode !== MODE_ENDLESS || isActiveTarget(e))) {
         continue;
       }
       if (Math.abs(b.x - e.x) > e.w / 2 + BULLET_HIT_PADDING) {
@@ -562,9 +559,9 @@ function resolveBulletHits() {
         b.dead = true;
         runStats.shotsHit += 1;
         if (Math.random() < 0.5) {
-          impactFx(b.x, Math.max(boss.y + BOSS_H * 0.4, b.y), bossPalette().L);
+          impactFx(b.x, Math.max(boss.y + BOSS_H * 0.4, b.y), boss.core > 0 ? bossPalette().C : '#aeb6c6'); // grey = the armour holds
         }
-        damageBoss(BOSS_SHOT_DAMAGE * combatStats.weaponDamage, false);
+        damageBoss(BOSS_SHOT_DAMAGE * combatStats.weaponDamage * (boss.core > 0 ? BOSS_CORE_SHOT_MULT : BOSS_ARMOR_SHOT_MULT), false);
       }
       continue;
     }
@@ -585,7 +582,7 @@ function resolveBulletHits() {
     var wasCorrect = isActiveTarget(target);
     target.dead = true;
     if (wasCorrect) {
-      var crit = gameMode !== MODE_ENDLESS && target.seen <= CRIT_TIME && missedSerial !== questionSerial;
+      var crit = target.seen <= CRIT_TIME && missedSerial !== questionSerial && critLock === 0;
       explodeEnemyFx(target, crit ? '#ffffff' : '#5dff8a');
       addRing(target.x, target.y + target.h / 2, 56, '#5dff8a', 0.45, 3);
       playExplosionSound(target.kind === 'big' ? 2 : 1);
@@ -594,7 +591,10 @@ function resolveBulletHits() {
     } else if (gameMode === MODE_ENDLESS) {
       explodeEnemyFx(target, '#ffb347');
       playExplosionSound(target.kind === 'mini' ? 0 : target.kind === 'big' ? 2 : 1);
-      endlessKill(target); // endless mode: every ship is a good target
+      endlessKill(target, blocksTarget(target, b), b.qid === questionSerial); // endless mode: every ship may be shot, only the BONUS kanji builds the chain
+      if (currentState === STATE_GAME_OVER) {
+        break;
+      }
     } else if (blocksTarget(target, b)) {
       // The shot was aimed at the correct kanji and a wrong ship was in the way: it is cleared without a penalty
       explodeEnemyFx(target, '#ffb347');

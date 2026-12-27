@@ -3,10 +3,12 @@
    Load after arcade.js. Numbers (damage, speeds, heal) live in config.js (see "Endless mode").
 
    How it differs from the campaign:
-   - Every ship is a good target: shooting any ship gives points and builds the combo, with no HP penalty.
-   - The ship that carries the kanji of the question bar is the BONUS target (more points, and the answer is
-     saved to the kanji progress like in the campaign).
-   - A ship that reaches the bottom costs a little HP (ENDLESS_ESCAPE_DAMAGE).
+   - Every ship may be shot down: an ordinary ship gives a few points.
+   - The ship that carries the kanji of the question bar is the BONUS target. Only BONUS kanji build the combo, and the
+     combo is what gives the big points, the stronger weapon and the healing (v0.18.0: knowing kanji wins the run).
+   - Shooting a wrong ship while the BONUS kanji is on screen costs a little HP and combo (ENDLESS_WRONG_DAMAGE,
+     ENDLESS_CHAIN_BREAK), unless that ship was in the way or already low on the screen.
+   - A BONUS kanji that reaches the bottom costs HP (ENDLESS_ESCAPE_DAMAGE). Other ships may pass.
    - The difficulty grows with every wave; every ENDLESS_BOSS_EVERY-th wave is a boss wave.
    - The score has its own best score (kanjiStrikerEndlessBest). No stars, no XP, no stage unlocks. */
 
@@ -113,33 +115,58 @@ function startEndless() {
   return true;
 }
 
-// A ship that is NOT the bonus kanji was shot down: points, combo, sometimes a heal or a capsule
-function endlessKill(enemy) {
-  combo += 1;
+// A ship that is NOT the bonus kanji was shot down: a few points, sometimes a capsule, never combo.
+// inTheWay = it covered the bonus ship, so clearing it was right. freshShot = fired at the current question (a bullet
+// that was already in the air when the question changed is never punished).
+function endlessKill(enemy, inTheWay, freshShot) {
   endlessKills += 1;
-  if (combo > runStats.maxCombo) {
-    runStats.maxCombo = combo;
+  if (freshShot && !inTheWay && enemy.kind !== 'mini' && enemy.y < viewHeight * ENDLESS_DEFENCE_Y && readableTargetOnScreen()) {
+    endlessWrong(enemy);
+    return;
   }
   var kindScore = (ENEMY_KINDS[enemy.kind] || ENEMY_KINDS.normal).score;
-  var points = Math.round(ENDLESS_KILL_POINTS * Math.min(combo, MAX_SCORE_MULTIPLIER) * kindScore);
+  var points = Math.round(ENDLESS_KILL_POINTS * kindScore);
   score += points;
   addFloater(enemy.x, enemy.y, '+' + points, '#ffb347');
-  if (isComboMilestone(combo)) {
-    showBanner('COMBO x' + combo, combo >= 30 ? 'UNSTOPPABLE!' : combo >= 15 ? 'ON FIRE!' : 'KEEP IT UP!',
-      combo >= 30 ? '#c58bff' : combo >= 15 ? '#ff9a3c' : '#ffd21f', 1.0);
-    playComboSound(Math.floor(combo / 5));
-  }
-
-  // A long streak of kills heals the ship a little
-  if (combo % ENDLESS_HEAL_COMBO === 0 && hp < combatStats.maxHp) {
-    var healed = Math.min(combatStats.healAmount, combatStats.maxHp - hp);
-    hp += healed;
-    showToast('COMBO x' + combo + '   +' + healed + ' HP', '#5dff8a');
-    playTone(1320, 0.12, 'square', 0.06, 0.05);
-  }
   if (endlessKills % ENDLESS_POWERUP_EVERY === 0) {
     dropPowerup(enemy.x, enemy.y);
   }
-  playTone(440 + Math.min(combo, 12) * 30, 0.05, 'square', 0.03);
+  playTone(440, 0.05, 'square', 0.03);
   updateHud();
+}
+
+// HP cost of a mistake in the current wave (it grows with the wave number)
+function endlessDamage(base) {
+  return Math.round(base * (1 + ENDLESS_DAMAGE_GROWTH * waveState.index));
+}
+
+// A wrong ship was shot although the BONUS kanji was there to choose: a small loss, and the right ship is marked
+function endlessWrong(enemy) {
+  var chain = Math.max(0, combo - ENDLESS_CHAIN_BREAK);
+  runStats.wrong += 1;
+  recordMiss(question.kanji);
+  noteRunKanji(question.kanji, false);
+  srsRecordAnswer(false);
+  srsQueueRetry(question.kanji);
+  srsNoteConfusion(question.kanji, enemy.data.kanji);
+  missedSerial = questionSerial;
+  critLock = CRIT_FOCUS_ANSWERS;
+  revealTargets();
+  addKanjiPop(enemy.data.kanji, enemy.data.meaning, enemy.x, enemy.y + enemy.h / 2, '#ff6b86');
+  loseHp(endlessDamage(ENDLESS_WRONG_DAMAGE), true, true);
+  if (currentState !== STATE_GAME_OVER) {
+    combo = chain; // only a part of the chain is lost
+    playWrongSound();
+    updateHud();
+  }
+}
+
+// The bonus ship can already be read (so the player had a choice)
+function readableTargetOnScreen() {
+  for (var i = 0; i < enemies.length; i++) {
+    if (isActiveTarget(enemies[i]) && enemies[i].y > KANJI_VISIBLE_Y) {
+      return true;
+    }
+  }
+  return false;
 }

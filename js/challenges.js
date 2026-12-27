@@ -267,13 +267,23 @@ function buildReadingOptions(entry, unlocked) {
 // ---------- Vocabulary challenge ----------
 // Mongolian meanings of other words. Meanings of unlocked words come first; the rest of the database is only a
 // back-up (only the Mongolian text is shown, no Japanese the player has not unlocked).
+function sharesKanji(a, b) {
+  for (var i = 0; i < a.length; i++) {
+    if (CJK_RE.test(a.charAt(i)) && b.indexOf(a.charAt(i)) !== -1) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function buildMeaningOptions(entry, unlocked) {
   var maxChars = CHALLENGE_LABEL_MAX_CHARS.vocab;
   var all = getChallengeWords();
   var first = [];
   var second = [];
   for (var i = 0; i < all.length; i++) {
-    if (all[i].word === entry.word) {
+    // Words that share a kanji are often near-synonyms (深夜 / 夜中): they could be right too, so they are never used
+    if (sharesKanji(all[i].word, entry.word)) {
       continue;
     }
     (wordIsUnlocked(all[i].word, unlocked) ? first : second).push(all[i].meaning);

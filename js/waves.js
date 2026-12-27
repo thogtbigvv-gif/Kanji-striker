@@ -116,8 +116,13 @@ function getWavesForStage(stage) {
   if (!stage) {
     return [];
   }
-  var tuning = STAGE_TUNING[stage.number] || DEFAULT_TUNING;
-  var fire = STAGE_FIRE[stage.number] || 0;
+  var base0 = STAGE_TUNING[stage.number] || DEFAULT_TUNING;
+  var world = worldTuning(stage.worldId);
+  var tuning = {
+    speed: base0.speed * world.speed, gap: base0.gap * world.gap, sway: base0.sway, extraGroups: base0.extraGroups,
+    specials: base0.specials, paths: base0.paths, pathChance: base0.pathChance
+  };
+  var fire = (STAGE_FIRE[stage.number] || 0) * world.fire;
   var waves = [];
   var baseCount = stage.boss ? 2 : WAVE_DEFS.length; // a boss stage: two normal waves, then the boss
   for (var i = 0; i < baseCount; i++) {
@@ -300,6 +305,15 @@ function spawnGroup(group, speed, sway, waveDef, pathType) {
   for (var i = 0; i < slots.length; i++) {
     spawnEnemy(slots[i].x, -ENEMY_HEIGHT - slots[i].lift, speed, motion, group.kind);
   }
+  // Always a choice: a target that would fly alone gets an escort with a wrong kanji
+  if (choiceWanted() && !pathType && activeTargetOnScreen() && !choiceOnScreen()) {
+    spawnEnemy(pickLaneX(), -ENEMY_HEIGHT - CHOICE_ESCORT_LIFT, speed, motion, 'normal');
+  }
+}
+
+// The very first wave of the very first stage stays simple: one ship at a time, to learn the controls
+function choiceWanted() {
+  return CHOICE_ENABLED && !(currentStage && currentStage.worldId === 1 && currentStage.number === 1 && waveState.index === 0);
 }
 
 // True when every ship is already in the lower part of the screen: a special path needs open space
@@ -432,6 +446,10 @@ function updateWaveSpawning(dt) {
     if (waveState.groupTimer > EMPTY_SCREEN_GAP && waveState.groupIndex > 0 && !activeTargetOnScreen()) {
       waveState.groupTimer = EMPTY_SCREEN_GAP;
     }
+    // The target is the only ship left to shoot: the next group joins it, so it is never a question without a choice
+    if (waveState.groupTimer > EMPTY_SCREEN_GAP && waveState.groupIndex > 0 && choiceWanted() && !choiceOnScreen()) {
+      waveState.groupTimer = EMPTY_SCREEN_GAP;
+    }
     if (waveState.groupTimer > 0) {
       return;
     }
@@ -499,7 +517,7 @@ function updateTargetRescue(dt) {
   rescueTimer = -1;
   var def = stageWaves[waveState.index];
   // spawnEnemy makes it the correct target (none is active) and clears targetLost
-  spawnEnemy(pickLaneX(), -ENEMY_HEIGHT, def ? def.speed : 62, def ? waveSwayMotion(def.sway) : null);
+  spawnEnemy(pickLaneX(), -ENEMY_HEIGHT, (def ? def.speed : 62) * adaptFactor(), def ? waveSwayMotion(def.sway) : null);
 }
 
 // Answer accuracy of the run in percent: correct answers / (correct + wrong shots + missed targets)

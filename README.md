@@ -29,14 +29,14 @@
 - **Hangar (v0.14.0):** Spend the credits you earn on six ship upgrades (hull, deflector, engines, plasma core, autoloader, bomb bay). Higher upgrade levels need a higher pilot level. REFUND ALL gives every credit back.
 - **Arcade feel (v0.14.0):** Explosions with debris, smoke and shock rings, hit-stop on kills, muzzle flashes, kanji pop-ups, combo banners, a layered parallax space backdrop that changes per wave, and an animated HUD. All extra motion is reduced when the device asks for reduced motion.
 - **Soundtrack (v0.17.0):** Generated chiptune music in a Japanese scale, no audio files: a calm menu track, a driving battle track that gets busier on later waves, and a faster, darker boss track. It goes quieter while paused. MUSIC in Settings (off also when SOUND is off).
-- **Medals (v0.17.0):** 18 medals (combos, critical hits, flawless and perfect stages, each boss, clearing a world, kanji collected, endless waves, pilot level, first upgrade). Each pays credits once (1625 CR in total). New MEDALS screen in the menu; medals earned in a run are listed on the results screen.
+- **Medals (v0.17.0):** 19 medals (combos, critical hits, flawless and perfect stages, each boss, clearing a world, kanji collected, endless waves, pilot level, first upgrade). Each pays credits once (1875 CR in total). New MEDALS screen in the menu; medals earned in a run are listed on the results screen.
 - **Vibration (v0.17.0):** Short vibrations on hits, bombs, critical hits and boss phases on phones that support it (most Android browsers; iPhone Safari does not). VIBRATION in Settings.
 - **Sound effects:** Generated sounds (no audio files): shots, explosions, armor hits, dash, power-ups, boss siren and laser. Can be turned off in Settings.
-- **Two game modes (v0.7.0):** PRESS START opens a mode screen. **CAMPAIGN** is the galaxy stage game. **ENDLESS** never stops: every ship that appears can be shot down for points, the waves get harder, and every 5th wave is a boss.
+- **Two game modes (v0.7.0):** PRESS START opens a mode screen. **CAMPAIGN** is the galaxy stage game. **ENDLESS** never stops: shoot the BONUS kanji to build your combo (v0.18.0), the waves get harder, and every 5th wave is a boss.
 - **Mobile-first design:** Optimized for portrait smartphone browsers with responsive Canvas rendering.
 - **Zero dependencies:** Pure **HTML5, CSS3 and Vanilla JavaScript**. No frameworks, no npm, no build tools.
 
-> Note: **World 1 (N5)** and **World 2 (N4)** have kanji data (40 kanji each, 10 new kanji in each of stages 1–4; stage 5 is the Boss Gate). Worlds 3–5 are marked "not ready" until their kanji are added. A world uses the kanji of its own JLPT level only (`WORLD_KANJI` in `js/data.js`).
+> Note: **World 1 (N5)**, **World 2 (N4)** and **World 3 (N3)** have kanji data (40 kanji each, 10 new kanji in each of stages 1–4; stage 5 is the Boss Gate). Worlds 4–5 are marked "not ready" until their kanji are added. A world uses the kanji of its own JLPT level only (`WORLD_KANJI` in `js/data.js`).
 
 ---
 
@@ -192,6 +192,19 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ---
 
+### v0.18.0 – World 3 (N3), knowledge first
+
+- **World 3 "Advanced Galaxy" is playable:** 40 N3 kanji with Mongolian meaning, readings, 3 words and an example sentence each. Stage 1: feelings (愛 悲 喜 怒 笑 夢 幸 恐 感 想); stage 2: body and nature (顔 頭 歯 髪 声 雪 光 葉 石 草); stage 3: actions (泳 飛 投 打 乗 落 洗 忘 守 助); stage 4: ideas and qualities (神 福 美 静 深 若 危 勝 負 命). Its Boss Gate is the KITSUNE PHANTOM. New medal N3 CLEARED.
+- **Why the rules changed:** simulated players (from "knows every kanji" to "holds fire and never reads") showed that shooting without reading could win stages and bosses and gave the best ENDLESS score. The numbers are in `js/config.js` ("Knowledge first").
+- **Always a choice:** a target no longer flies alone, a wrong ship comes with it (except the first wave of stage 1-1).
+- **Look-alikes:** once a kanji is known, wrong ships often carry a similar one (持 / 投 / 打, 若 / 葉 / 草, `LOOKALIKE_GROUPS` in `js/data.js`).
+- **Guessing costs more:** a second wrong shot at the same question costs 15 HP. After a mistake the next correct answers give no critical hit.
+- **Boss core:** the hull is armoured. A correct first answer opens the core for 2.5 seconds, and only then bullets hurt. A wrong answer repairs the boss a little.
+- **ENDLESS:** only BONUS kanji build the combo (weapon, healing, score). Shooting another ship while the BONUS kanji is on screen costs 5 HP and 2 combo, losing a BONUS kanji costs 10 HP, other ships may pass for free. Both losses grow with the wave number, and late waves are faster. Critical hits now work here too.
+- **Worlds get harder:** World 2 and 3 are a little faster and shoot more (`WORLD_TUNING`).
+- **Fix:** vocabulary questions no longer offer a word that shares a kanji with the asked word (it could be a synonym and also right). The rescue ship follows the adaptive difficulty.
+- Saved keys: nothing changed.
+
 ### v0.17.0 – Music, medals, vibration
 
 - **Soundtrack:** `js/music.js` schedules chiptune notes with WebAudio a little ahead of time (steady beat even when a frame is late). Tracks: menu (84 BPM), battle (132 BPM, hi-hats double from wave 3), boss (150 BPM, 16th-note bass). Switches automatically: every screen outside the game plays the menu track, a run plays battle, a boss wave plays boss, game over / stage clear / boss defeat stop it for their jingles, pause ducks it. Settings → MUSIC.
@@ -330,4 +343,4 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ## 📌 Version
 
-Current version: **v0.17.0** (shown in the footer of the menu).
+Current version: **v0.18.0** (shown in the footer of the menu).

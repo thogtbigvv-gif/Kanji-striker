@@ -90,7 +90,7 @@
             <button id="galaxyMapButton" class="menu-button" type="button">GALAXY MAP</button>
             <button id="hangarButton" class="menu-button menu-button-hangar" type="button">HANGAR<span id="hangarBadge" class="hangar-badge" hidden></span></button>
           </div>
-          <button id="medalsButton" class="menu-button menu-button-medals" type="button">MEDALS 0/18</button>
+          <button id="medalsButton" class="menu-button menu-button-medals" type="button">MEDALS 0/19</button>
           <div class="menu-row">
             <button id="kanjiCollectionButton" class="menu-button menu-button-small" type="button">KANJI</button>
             <button id="howToButton" class="menu-button menu-button-small" type="button">HELP</button>
@@ -131,7 +131,7 @@
           <span class="mode-card-body">
             <span class="mode-card-tag">SCORE ATTACK</span>
             <span class="mode-card-title">ENDLESS</span>
-            <span class="mode-card-desc" lang="mn">Төгсгөлгүй. Гарч ирсэн бүх хөлгийг устга! Wave бүр хүндэрнэ, 5 wave тутамд boss.</span>
+            <span class="mode-card-desc" lang="mn">Төгсгөлгүй. BONUS kanji-г буудаж комбо өсгө! Wave бүр хүндэрнэ, 5 wave тутамд boss.</span>
             <span id="modeEndlessMeta" class="mode-card-meta"></span>
           </span>
           <span class="mode-card-go" aria-hidden="true">&#9654;</span>
@@ -190,7 +190,7 @@
     <section id="medalsSection" class="screen screen-medals" aria-labelledby="medalsTitle" hidden>
       <header class="panel-header">
         <h2 id="medalsTitle" class="panel-title">MEDALS</h2>
-        <p id="medalsSummary" class="panel-summary" role="status">EARNED 0 / 18</p>
+        <p id="medalsSummary" class="panel-summary" role="status">EARNED 0 / 19</p>
         <p class="panel-summary medals-hint" lang="mn">Медаль бүр нэг удаа кредит олгоно.</p>
       </header>
       <div id="medalsList" class="medals-list" role="list"></div>
@@ -207,12 +207,13 @@
       <ul class="how-list">
         <li class="how-item"><span class="how-icon">&#9664;&#9654;</span><div><h3>MOVE</h3><p lang="mn">Хуруугаа чирж хөлгөө хөдөлгө.</p></div></li>
         <li class="how-item"><span class="how-icon">&#9679;</span><div><h3>SHOOT</h3><p lang="mn">Хуруугаа нэг газар түр барь. Хөлөг өөрөө буудна.</p></div></li>
-        <li class="how-item"><span class="how-icon">&#26085;</span><div><h3>TARGET</h3><p lang="mn">Дээр гарсан монгол утгад таарах kanji-тай хөлгийг буудна. Буруу kanji буудвал HP хасагдана.</p></div></li>
+        <li class="how-item"><span class="how-icon">&#26085;</span><div><h3>TARGET</h3><p lang="mn">Дээр гарсан монгол утгад таарах kanji-тай хөлгийг буудна. Буруу kanji буудвал HP хасагдана, нэг асуултад дахин алдвал илүү их хасагдана.</p></div></li>
         <li class="how-item"><span class="how-icon">&#10039;</span><div><h3>BOMB</h3><p lang="mn">Дэлгэцийг хоёр товш. Буруу хөлгүүд бүгд устна.</p></div></li>
         <li class="how-item"><span class="how-icon">&raquo;</span><div><h3>DASH</h3><p lang="mn">Хуруугаа хурдан хажуу тийш шудр. Хөлөг түр аюулгүй болно.</p></div></li>
+        <li class="how-item"><span class="how-icon">&#39740;</span><div><h3>BOSS</h3><p lang="mn">Боссын хуяг сумыг бараг нэвтрүүлэхгүй. Kanji-г зөв буудвал цөм нь хэдэн секунд нээгдэнэ, тэр үед боссыг бууд. Буруу хариулбал босс засагдана.</p></div></li>
         <li class="how-item"><span class="how-icon">&#9670;</span><div><h3>POWER-UPS</h3><p lang="mn">Унасан капсулыг хөлгөөрөө цохиж ав.</p></div></li>
         <li class="how-item"><span class="how-icon">&#9881;</span><div><h3>HANGAR</h3><p lang="mn">Тоглолт бүр credit өгнө. HANGAR-т хөлгөө сайжруул. Keyboard: &larr;&rarr; хөдөлгөх, Z буудах, Space dash, B bomb, P пауз.</p></div></li>
-        <li class="how-item"><span class="how-icon">&infin;</span><div><h3>ENDLESS</h3><p lang="mn">Төгсгөлгүй горимд гарч ирсэн бүх хөлгийг бууд. Доор нь гарсан хөлөг тутамд HP хасагдана. Дээрх утгад таарах kanji бол bonus оноотой.</p></div></li>
+        <li class="how-item"><span class="how-icon">&infin;</span><div><h3>ENDLESS</h3><p lang="mn">Төгсгөлгүй горим. Дээрх утгад таарах BONUS kanji-г бууд: зөвхөн энэ нь комбо өсгөнө. BONUS харагдаж байхад өөр хөлөг буудвал, эсвэл BONUS-ыг алдвал HP хасагдана. BONUS байхгүй үед бусдыг нь чөлөөтэй бууд.</p></div></li>
       </ul>
       <div class="panel-actions">
         <button id="howBackButton" class="menu-button menu-button-primary" type="button">GOT IT</button>
@@ -397,7 +398,7 @@
 
     <!-- APP FOOTER -->
     <footer id="appFooter" class="app-footer">
-      <small id="versionLabel">v0.17.0</small>
+      <small id="versionLabel">v0.18.0</small>
     </footer>
 
   </div>

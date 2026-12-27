@@ -975,6 +975,487 @@ var KANJI_LIST = [
     examples: [
       { sentence: '学校は家から遠いです。', reading: 'がっこうはいえからとおいです。', meaning: 'Сургууль гэрээс хол.' }
     ]
+  },
+  // ---------- World 3: N3 (v0.18.0) ----------
+  {
+    kanji: '愛', meaning: 'Хайр', jlpt: 'N3',
+    onyomi: ['アイ'], kunyomi: [],
+    vocabulary: [
+      { word: '愛', reading: 'あい', meaning: 'Хайр' },
+      { word: '愛する', reading: 'あいする', meaning: 'Хайрлах' },
+      { word: '愛犬', reading: 'あいけん', meaning: 'Хайртай нохой' }
+    ],
+    examples: [
+      { sentence: '家族を愛しています。', reading: 'かぞくをあいしています。', meaning: 'Гэр бүлдээ хайртай.' }
+    ]
+  },
+  {
+    kanji: '悲', meaning: 'Гунигтай', jlpt: 'N3',
+    onyomi: ['ヒ'], kunyomi: ['かな(しい)'],
+    vocabulary: [
+      { word: '悲しい', reading: 'かなしい', meaning: 'Гунигтай' },
+      { word: '悲しみ', reading: 'かなしみ', meaning: 'Уй гуниг' },
+      { word: '悲劇', reading: 'ひげき', meaning: 'Эмгэнэлт жүжиг' }
+    ],
+    examples: [
+      { sentence: 'この歌は悲しいです。', reading: 'このうたはかなしいです。', meaning: 'Энэ дуу гунигтай.' }
+    ]
+  },
+  {
+    kanji: '喜', meaning: 'Баярлах', jlpt: 'N3',
+    onyomi: ['キ'], kunyomi: ['よろこ(ぶ)'],
+    vocabulary: [
+      { word: '喜ぶ', reading: 'よろこぶ', meaning: 'Баярлах' },
+      { word: '喜び', reading: 'よろこび', meaning: 'Баяр хөөр' },
+      { word: '大喜び', reading: 'おおよろこび', meaning: 'Ихэд баярлах' }
+    ],
+    examples: [
+      { sentence: '母はとても喜びました。', reading: 'はははとてもよろこびました。', meaning: 'Ээж их баярласан.' }
+    ]
+  },
+  {
+    kanji: '怒', meaning: 'Уурлах', jlpt: 'N3',
+    onyomi: ['ド'], kunyomi: ['おこ(る)'],
+    vocabulary: [
+      { word: '怒る', reading: 'おこる', meaning: 'Уурлах' },
+      { word: '怒りっぽい', reading: 'おこりっぽい', meaning: 'Ууртай зантай' },
+      { word: '激怒', reading: 'げきど', meaning: 'Хилэгнэл' }
+    ],
+    examples: [
+      { sentence: '父が怒っています。', reading: 'ちちがおこっています。', meaning: 'Аав уурлаж байна.' }
+    ]
+  },
+  {
+    kanji: '笑', meaning: 'Инээх', jlpt: 'N3',
+    onyomi: ['ショウ'], kunyomi: ['わら(う)'],
+    vocabulary: [
+      { word: '笑う', reading: 'わらう', meaning: 'Инээх' },
+      { word: '笑い', reading: 'わらい', meaning: 'Инээд' },
+      { word: '大笑い', reading: 'おおわらい', meaning: 'Тачигнатал инээх' }
+    ],
+    examples: [
+      { sentence: '子どもが笑っています。', reading: 'こどもがわらっています。', meaning: 'Хүүхэд инээж байна.' }
+    ]
+  },
+  {
+    kanji: '夢', meaning: 'Зүүд', jlpt: 'N3',
+    onyomi: ['ム'], kunyomi: ['ゆめ'],
+    vocabulary: [
+      { word: '夢', reading: 'ゆめ', meaning: 'Зүүд' },
+      { word: '夢中', reading: 'むちゅう', meaning: 'Улайран автах' },
+      { word: '悪夢', reading: 'あくむ', meaning: 'Хар дарсан зүүд' }
+    ],
+    examples: [
+      { sentence: 'いい夢を見ました。', reading: 'いいゆめをみました。', meaning: 'Сайхан зүүд зүүдэлсэн.' }
+    ]
+  },
+  {
+    kanji: '幸', meaning: 'Аз жаргал', jlpt: 'N3',
+    onyomi: ['コウ'], kunyomi: ['しあわ(せ)', 'さいわ(い)'],
+    vocabulary: [
+      { word: '幸せ', reading: 'しあわせ', meaning: 'Аз жаргал' },
+      { word: '幸い', reading: 'さいわい', meaning: 'Азаар' },
+      { word: '不幸', reading: 'ふこう', meaning: 'Гай зовлон' }
+    ],
+    examples: [
+      { sentence: '今、とても幸せです。', reading: 'いま、とてもしあわせです。', meaning: 'Одоо их жаргалтай.' }
+    ]
+  },
+  {
+    kanji: '恐', meaning: 'Айх', jlpt: 'N3',
+    onyomi: ['キョウ'], kunyomi: ['おそ(れる)', 'おそ(ろしい)'],
+    vocabulary: [
+      { word: '恐れる', reading: 'おそれる', meaning: 'Айх' },
+      { word: '恐ろしい', reading: 'おそろしい', meaning: 'Аймшигтай' },
+      { word: '恐竜', reading: 'きょうりゅう', meaning: 'Үлэг гүрвэл' }
+    ],
+    examples: [
+      { sentence: '恐ろしい夢を見ました。', reading: 'おそろしいゆめをみました。', meaning: 'Аймаар зүүд зүүдэлсэн.' }
+    ]
+  },
+  {
+    kanji: '感', meaning: 'Мэдрэх', jlpt: 'N3',
+    onyomi: ['カン'], kunyomi: [],
+    vocabulary: [
+      { word: '感じる', reading: 'かんじる', meaning: 'Мэдрэх' },
+      { word: '感じ', reading: 'かんじ', meaning: 'Мэдрэмж' },
+      { word: '感動', reading: 'かんどう', meaning: 'Сэтгэл хөдлөх' }
+    ],
+    examples: [
+      { sentence: '春を感じます。', reading: 'はるをかんじます。', meaning: 'Хаврыг мэдэрч байна.' }
+    ]
+  },
+  {
+    kanji: '想', meaning: 'Бодол', jlpt: 'N3',
+    onyomi: ['ソウ'], kunyomi: [],
+    vocabulary: [
+      { word: '感想', reading: 'かんそう', meaning: 'Сэтгэгдэл' },
+      { word: '夢想', reading: 'むそう', meaning: 'Мөрөөдөл' },
+      { word: '想像', reading: 'そうぞう', meaning: 'Төсөөлөл' }
+    ],
+    examples: [
+      { sentence: '本の感想を書きました。', reading: 'ほんのかんそうをかきました。', meaning: 'Номын сэтгэгдэл бичив.' }
+    ]
+  },
+  {
+    kanji: '顔', meaning: 'Нүүр', jlpt: 'N3',
+    onyomi: ['ガン'], kunyomi: ['かお'],
+    vocabulary: [
+      { word: '顔', reading: 'かお', meaning: 'Нүүр' },
+      { word: '顔色', reading: 'かおいろ', meaning: 'Царайны өнгө' },
+      { word: '笑顔', reading: 'えがお', meaning: 'Инээмсэглэл' }
+    ],
+    examples: [
+      { sentence: '顔が赤いですよ。', reading: 'かおがあかいですよ。', meaning: 'Нүүр чинь улайж байна.' }
+    ]
+  },
+  {
+    kanji: '頭', meaning: 'Толгой', jlpt: 'N3',
+    onyomi: ['トウ', 'ズ'], kunyomi: ['あたま'],
+    vocabulary: [
+      { word: '頭', reading: 'あたま', meaning: 'Толгой' },
+      { word: '石頭', reading: 'いしあたま', meaning: 'Зөрүүд хүн' },
+      { word: '頭痛', reading: 'ずつう', meaning: 'Толгойны өвчин' }
+    ],
+    examples: [
+      { sentence: '頭がいたいです。', reading: 'あたまがいたいです。', meaning: 'Толгой өвдөж байна.' }
+    ]
+  },
+  {
+    kanji: '歯', meaning: 'Шүд', jlpt: 'N3',
+    onyomi: ['シ'], kunyomi: ['は'],
+    vocabulary: [
+      { word: '歯', reading: 'は', meaning: 'Шүд' },
+      { word: '入れ歯', reading: 'いれば', meaning: 'Хиймэл шүд' },
+      { word: '歯車', reading: 'はぐるま', meaning: 'Араат дугуй' }
+    ],
+    examples: [
+      { sentence: '歯をみがきます。', reading: 'はをみがきます。', meaning: 'Шүдээ угаана.' }
+    ]
+  },
+  {
+    kanji: '髪', meaning: 'Үс', jlpt: 'N3',
+    onyomi: ['ハツ'], kunyomi: ['かみ'],
+    vocabulary: [
+      { word: '髪', reading: 'かみ', meaning: 'Үс' },
+      { word: '黒髪', reading: 'くろかみ', meaning: 'Хар үс' },
+      { word: '金髪', reading: 'きんぱつ', meaning: 'Шар үс' }
+    ],
+    examples: [
+      { sentence: '姉の髪は長いです。', reading: 'あねのかみはながいです。', meaning: 'Эгчийн үс урт.' }
+    ]
+  },
+  {
+    kanji: '声', meaning: 'Дуу хоолой', jlpt: 'N3',
+    onyomi: ['セイ'], kunyomi: ['こえ'],
+    vocabulary: [
+      { word: '声', reading: 'こえ', meaning: 'Дуу хоолой' },
+      { word: '歌声', reading: 'うたごえ', meaning: 'Дуулах хоолой' },
+      { word: '大声', reading: 'おおごえ', meaning: 'Чанга дуу' }
+    ],
+    examples: [
+      { sentence: '大きい声で歌います。', reading: 'おおきいこえでうたいます。', meaning: 'Чангаар дуулна.' }
+    ]
+  },
+  {
+    kanji: '雪', meaning: 'Цас', jlpt: 'N3',
+    onyomi: ['セツ'], kunyomi: ['ゆき'],
+    vocabulary: [
+      { word: '雪', reading: 'ゆき', meaning: 'Цас' },
+      { word: '雪だるま', reading: 'ゆきだるま', meaning: 'Цасан хүн' },
+      { word: '初雪', reading: 'はつゆき', meaning: 'Анхны цас' }
+    ],
+    examples: [
+      { sentence: '山に雪があります。', reading: 'やまにゆきがあります。', meaning: 'Ууланд цас бий.' }
+    ]
+  },
+  {
+    kanji: '光', meaning: 'Гэрэл', jlpt: 'N3',
+    onyomi: ['コウ'], kunyomi: ['ひかり', 'ひか(る)'],
+    vocabulary: [
+      { word: '光', reading: 'ひかり', meaning: 'Гэрэл' },
+      { word: '光る', reading: 'ひかる', meaning: 'Гялалзах' },
+      { word: '日光', reading: 'にっこう', meaning: 'Нарны туяа' }
+    ],
+    examples: [
+      { sentence: '星が光っています。', reading: 'ほしがひかっています。', meaning: 'Од гялалзаж байна.' }
+    ]
+  },
+  {
+    kanji: '葉', meaning: 'Навч', jlpt: 'N3',
+    onyomi: ['ヨウ'], kunyomi: ['は'],
+    vocabulary: [
+      { word: '葉', reading: 'は', meaning: 'Навч' },
+      { word: '青葉', reading: 'あおば', meaning: 'Ногоон навч' },
+      { word: '言葉', reading: 'ことば', meaning: 'Үг' }
+    ],
+    examples: [
+      { sentence: '秋は葉が赤くなります。', reading: 'あきははがあかくなります。', meaning: 'Намар навч улайдаг.' }
+    ]
+  },
+  {
+    kanji: '石', meaning: 'Чулуу', jlpt: 'N3',
+    onyomi: ['セキ'], kunyomi: ['いし'],
+    vocabulary: [
+      { word: '石', reading: 'いし', meaning: 'Чулуу' },
+      { word: '小石', reading: 'こいし', meaning: 'Хайрга' },
+      { word: '石油', reading: 'せきゆ', meaning: 'Газрын тос' }
+    ],
+    examples: [
+      { sentence: '川で石をひろいました。', reading: 'かわでいしをひろいました。', meaning: 'Голоос чулуу түүсэн.' }
+    ]
+  },
+  {
+    kanji: '草', meaning: 'Өвс', jlpt: 'N3',
+    onyomi: ['ソウ'], kunyomi: ['くさ'],
+    vocabulary: [
+      { word: '草', reading: 'くさ', meaning: 'Өвс' },
+      { word: '草花', reading: 'くさばな', meaning: 'Өвслөг цэцэг' },
+      { word: '草食', reading: 'そうしょく', meaning: 'Өвсөөр хооллох' }
+    ],
+    examples: [
+      { sentence: '牛が草を食べています。', reading: 'うしがくさをたべています。', meaning: 'Үхэр өвс идэж байна.' }
+    ]
+  },
+  {
+    kanji: '泳', meaning: 'Сэлэх', jlpt: 'N3',
+    onyomi: ['エイ'], kunyomi: ['およ(ぐ)'],
+    vocabulary: [
+      { word: '泳ぐ', reading: 'およぐ', meaning: 'Сэлэх' },
+      { word: '水泳', reading: 'すいえい', meaning: 'Усан спорт' },
+      { word: '平泳ぎ', reading: 'ひらおよぎ', meaning: 'Мэлхий сэлэлт' }
+    ],
+    examples: [
+      { sentence: '海で泳ぎます。', reading: 'うみでおよぎます。', meaning: 'Далайд сэлнэ.' }
+    ]
+  },
+  {
+    kanji: '飛', meaning: 'Нисэх', jlpt: 'N3',
+    onyomi: ['ヒ'], kunyomi: ['と(ぶ)'],
+    vocabulary: [
+      { word: '飛ぶ', reading: 'とぶ', meaning: 'Нисэх' },
+      { word: '飛び出す', reading: 'とびだす', meaning: 'Үсрэн гарах' },
+      { word: '飛行機', reading: 'ひこうき', meaning: 'Онгоц' }
+    ],
+    examples: [
+      { sentence: '鳥が飛んでいます。', reading: 'とりがとんでいます。', meaning: 'Шувуу нисэж байна.' }
+    ]
+  },
+  {
+    kanji: '投', meaning: 'Шидэх', jlpt: 'N3',
+    onyomi: ['トウ'], kunyomi: ['な(げる)'],
+    vocabulary: [
+      { word: '投げる', reading: 'なげる', meaning: 'Шидэх' },
+      { word: '投手', reading: 'とうしゅ', meaning: 'Бөмбөг шидэгч' },
+      { word: '投書', reading: 'とうしょ', meaning: 'Сонинд бичсэн захиа' }
+    ],
+    examples: [
+      { sentence: 'ボールを投げました。', reading: 'ボールをなげました。', meaning: 'Бөмбөг шидсэн.' }
+    ]
+  },
+  {
+    kanji: '打', meaning: 'Цохих', jlpt: 'N3',
+    onyomi: ['ダ'], kunyomi: ['う(つ)'],
+    vocabulary: [
+      { word: '打つ', reading: 'うつ', meaning: 'Цохих' },
+      { word: '打力', reading: 'だりょく', meaning: 'Цохилтын хүч' },
+      { word: '打者', reading: 'だしゃ', meaning: 'Бөмбөг цохигч' }
+    ],
+    examples: [
+      { sentence: '頭を打ちました。', reading: 'あたまをうちました。', meaning: 'Толгойгоо цохисон.' }
+    ]
+  },
+  {
+    kanji: '乗', meaning: 'Унаанд суух', jlpt: 'N3',
+    onyomi: ['ジョウ'], kunyomi: ['の(る)'],
+    vocabulary: [
+      { word: '乗る', reading: 'のる', meaning: 'Унаанд суух' },
+      { word: '乗り物', reading: 'のりもの', meaning: 'Унаа' },
+      { word: '乗馬', reading: 'じょうば', meaning: 'Морь унах' }
+    ],
+    examples: [
+      { sentence: '車に乗ってください。', reading: 'くるまにのってください。', meaning: 'Машинд суугаарай.' }
+    ]
+  },
+  {
+    kanji: '落', meaning: 'Унах', jlpt: 'N3',
+    onyomi: ['ラク'], kunyomi: ['お(ちる)', 'お(とす)'],
+    vocabulary: [
+      { word: '落ちる', reading: 'おちる', meaning: 'Унах' },
+      { word: '落とす', reading: 'おとす', meaning: 'Унагаах' },
+      { word: '落ち葉', reading: 'おちば', meaning: 'Унасан навч' }
+    ],
+    examples: [
+      { sentence: '木から落ちました。', reading: 'きからおちました。', meaning: 'Модноос унасан.' }
+    ]
+  },
+  {
+    kanji: '洗', meaning: 'Угаах', jlpt: 'N3',
+    onyomi: ['セン'], kunyomi: ['あら(う)'],
+    vocabulary: [
+      { word: '洗う', reading: 'あらう', meaning: 'Угаах' },
+      { word: '洗車', reading: 'せんしゃ', meaning: 'Машин угаалга' },
+      { word: 'お手洗い', reading: 'おてあらい', meaning: 'Бие засах газар' }
+    ],
+    examples: [
+      { sentence: '手を洗ってください。', reading: 'てをあらってください。', meaning: 'Гараа угаагаарай.' }
+    ]
+  },
+  {
+    kanji: '忘', meaning: 'Мартах', jlpt: 'N3',
+    onyomi: ['ボウ'], kunyomi: ['わす(れる)'],
+    vocabulary: [
+      { word: '忘れる', reading: 'わすれる', meaning: 'Мартах' },
+      { word: '忘れっぽい', reading: 'わすれっぽい', meaning: 'Мартамхай' },
+      { word: '忘れ物', reading: 'わすれもの', meaning: 'Мартсан зүйл' }
+    ],
+    examples: [
+      { sentence: '本を忘れました。', reading: 'ほんをわすれました。', meaning: 'Номоо мартсан.' }
+    ]
+  },
+  {
+    kanji: '守', meaning: 'Хамгаалах', jlpt: 'N3',
+    onyomi: ['シュ', 'ス'], kunyomi: ['まも(る)'],
+    vocabulary: [
+      { word: '守る', reading: 'まもる', meaning: 'Хамгаалах' },
+      { word: 'お守り', reading: 'おまもり', meaning: 'Сахиус' },
+      { word: '留守', reading: 'るす', meaning: 'Гэртээ байхгүй' }
+    ],
+    examples: [
+      { sentence: '町を守ります。', reading: 'まちをまもります。', meaning: 'Хотхоныг хамгаална.' }
+    ]
+  },
+  {
+    kanji: '助', meaning: 'Туслах', jlpt: 'N3',
+    onyomi: ['ジョ'], kunyomi: ['たす(ける)'],
+    vocabulary: [
+      { word: '助ける', reading: 'たすける', meaning: 'Туслах' },
+      { word: '助かる', reading: 'たすかる', meaning: 'Аврагдах' },
+      { word: '助手', reading: 'じょしゅ', meaning: 'Туслагч' }
+    ],
+    examples: [
+      { sentence: '犬を助けました。', reading: 'いぬをたすけました。', meaning: 'Нохойг аварсан.' }
+    ]
+  },
+  {
+    kanji: '神', meaning: 'Бурхан', jlpt: 'N3',
+    onyomi: ['シン', 'ジン'], kunyomi: ['かみ'],
+    vocabulary: [
+      { word: '神', reading: 'かみ', meaning: 'Бурхан' },
+      { word: '女神', reading: 'めがみ', meaning: 'Охин тэнгэр' },
+      { word: '神社', reading: 'じんじゃ', meaning: 'Синто сүм' }
+    ],
+    examples: [
+      { sentence: '神社へ行きました。', reading: 'じんじゃへいきました。', meaning: 'Синто сүмд очсон.' }
+    ]
+  },
+  {
+    kanji: '福', meaning: 'Буян хишиг', jlpt: 'N3',
+    onyomi: ['フク'], kunyomi: [],
+    vocabulary: [
+      { word: '福', reading: 'ふく', meaning: 'Буян хишиг' },
+      { word: '幸福', reading: 'こうふく', meaning: 'Аз жаргал' },
+      { word: '大福', reading: 'だいふく', meaning: 'Амтат мочи' }
+    ],
+    examples: [
+      { sentence: '福は内、おには外。', reading: 'ふくはうち、おにはそと。', meaning: 'Буян орж, муу гар.' }
+    ]
+  },
+  {
+    kanji: '美', meaning: 'Үзэсгэлэнтэй', jlpt: 'N3',
+    onyomi: ['ビ'], kunyomi: ['うつく(しい)'],
+    vocabulary: [
+      { word: '美しい', reading: 'うつくしい', meaning: 'Үзэсгэлэнтэй' },
+      { word: '美人', reading: 'びじん', meaning: 'Гоо бүсгүй' },
+      { word: '美術館', reading: 'びじゅつかん', meaning: 'Урлагийн музей' }
+    ],
+    examples: [
+      { sentence: '海が美しいです。', reading: 'うみがうつくしいです。', meaning: 'Далай үзэсгэлэнтэй.' }
+    ]
+  },
+  {
+    kanji: '静', meaning: 'Нам гүм', jlpt: 'N3',
+    onyomi: ['セイ'], kunyomi: ['しず(か)'],
+    vocabulary: [
+      { word: '静か', reading: 'しずか', meaning: 'Нам гүм' },
+      { word: '静まる', reading: 'しずまる', meaning: 'Намдах' },
+      { word: '安静', reading: 'あんせい', meaning: 'Тайван хэвтэх' }
+    ],
+    examples: [
+      { sentence: '夜の町は静かです。', reading: 'よるのまちはしずかです。', meaning: 'Шөнийн хот нам гүм.' }
+    ]
+  },
+  {
+    kanji: '深', meaning: 'Гүн', jlpt: 'N3',
+    onyomi: ['シン'], kunyomi: ['ふか(い)'],
+    vocabulary: [
+      { word: '深い', reading: 'ふかい', meaning: 'Гүн' },
+      { word: '深夜', reading: 'しんや', meaning: 'Шөнө дөл' },
+      { word: '深海', reading: 'しんかい', meaning: 'Далайн гүн' }
+    ],
+    examples: [
+      { sentence: 'この川は深いです。', reading: 'このかわはふかいです。', meaning: 'Энэ гол гүн.' }
+    ]
+  },
+  {
+    kanji: '若', meaning: 'Залуу', jlpt: 'N3',
+    onyomi: ['ジャク'], kunyomi: ['わか(い)'],
+    vocabulary: [
+      { word: '若い', reading: 'わかい', meaning: 'Залуу' },
+      { word: '若葉', reading: 'わかば', meaning: 'Шинэ навч' },
+      { word: '若者', reading: 'わかもの', meaning: 'Залуучууд' }
+    ],
+    examples: [
+      { sentence: '父は若いです。', reading: 'ちちはわかいです。', meaning: 'Аав залуу.' }
+    ]
+  },
+  {
+    kanji: '危', meaning: 'Аюултай', jlpt: 'N3',
+    onyomi: ['キ'], kunyomi: ['あぶ(ない)'],
+    vocabulary: [
+      { word: '危ない', reading: 'あぶない', meaning: 'Аюултай' },
+      { word: '危険', reading: 'きけん', meaning: 'Аюул' },
+      { word: '危機', reading: 'きき', meaning: 'Хямрал' }
+    ],
+    examples: [
+      { sentence: '夜の山は危ないです。', reading: 'よるのやまはあぶないです。', meaning: 'Шөнийн уул аюултай.' }
+    ]
+  },
+  {
+    kanji: '勝', meaning: 'Ялах', jlpt: 'N3',
+    onyomi: ['ショウ'], kunyomi: ['か(つ)'],
+    vocabulary: [
+      { word: '勝つ', reading: 'かつ', meaning: 'Ялах' },
+      { word: '勝手', reading: 'かって', meaning: 'Дур зоргоор' },
+      { word: '勝負', reading: 'しょうぶ', meaning: 'Тулаан' }
+    ],
+    examples: [
+      { sentence: '昨日、勝ちました。', reading: 'きのう、かちました。', meaning: 'Өчигдөр ялсан.' }
+    ]
+  },
+  {
+    kanji: '負', meaning: 'Ялагдах', jlpt: 'N3',
+    onyomi: ['フ', 'ブ'], kunyomi: ['ま(ける)'],
+    vocabulary: [
+      { word: '負ける', reading: 'まける', meaning: 'Ялагдах' },
+      { word: '勝ち負け', reading: 'かちまけ', meaning: 'Ялалт ба ялагдал' },
+      { word: '負け犬', reading: 'まけいぬ', meaning: 'Бүтэлгүй хүн' }
+    ],
+    examples: [
+      { sentence: '病気に負けません。', reading: 'びょうきにまけません。', meaning: 'Өвчинд бууж өгөхгүй.' }
+    ]
+  },
+  {
+    kanji: '命', meaning: 'Амь', jlpt: 'N3',
+    onyomi: ['メイ', 'ミョウ'], kunyomi: ['いのち'],
+    vocabulary: [
+      { word: '命', reading: 'いのち', meaning: 'Амь' },
+      { word: '人命', reading: 'じんめい', meaning: 'Хүний амь' },
+      { word: '運命', reading: 'うんめい', meaning: 'Хувь тавилан' }
+    ],
+    examples: [
+      { sentence: '命は大切です。', reading: 'いのちはたいせつです。', meaning: 'Амь нас үнэтэй.' }
+    ]
   }
 ];
 var KANJI_BY_CHAR = {}; // kanji character -> its entry in KANJI_LIST (used to load a stage's kanji)
@@ -984,6 +1465,30 @@ var KANJI_BY_CHAR = {}; // kanji character -> its entry in KANJI_LIST (used to l
   }
 })();
 var MASTERED_HITS = 3;
+
+// ---------- Look-alikes (v0.18.0) ----------
+// Kanji that learners mix up because they share a shape. Used for the wrong ships (see pickDecoy in enemies.js).
+// A kanji may stand in several groups. Every character must exist in KANJI_LIST (others are ignored).
+var LOOKALIKE_GROUPS = [
+  '人入大天犬', '木本休', '土上王', '日目白月', '早草朝明', '口中日', '山出', '川水小', '火大', '力男助', '手牛', '足走起',
+  '花茶草葉若', '持投打', '借貸', '海泳洗深', '近遠', '見貸負', '夕夜', '春青', '赤走', '病店', '飲館食', '悲恐怒忘感想',
+  '喜声', '笑若', '福神', '顔頭', '雪雨', '石若', '落葉', '青静', '飛風', '勝負', '家守', '黒鳥', '売声', '歌飲', '立幸',
+  '命食', '新近', '危色', '町男', '古早', '夏夢', '乗車', '火光', '歩歯'
+];
+var LOOKALIKES = {}; // kanji -> array of similar kanji
+(function () {
+  for (var g = 0; g < LOOKALIKE_GROUPS.length; g++) {
+    var chars = LOOKALIKE_GROUPS[g].split('').filter(function (c) { return !!KANJI_BY_CHAR[c]; });
+    for (var a = 0; a < chars.length; a++) {
+      LOOKALIKES[chars[a]] = LOOKALIKES[chars[a]] || [];
+      for (var b = 0; b < chars.length; b++) {
+        if (a !== b && LOOKALIKES[chars[a]].indexOf(chars[b]) === -1) {
+          LOOKALIKES[chars[a]].push(chars[b]);
+        }
+      }
+    }
+  }
+})();
 
 // ---------- Campaign data: Galaxy -> World -> Stage ----------
 // Progress is saved by stage id, so the stage lists below can be changed
@@ -1008,12 +1513,12 @@ var STAGE_DEFS = [
   { kind: 'boss', name: 'Boss Gate' }
 ];
 
-// Kanji available for each world, by JLPT level, in list order (World 1 = N5, World 2 = N4).
+// Kanji available for each world, by JLPT level, in list order (World 1 = N5, World 2 = N4, World 3 = N3).
 // Worlds without data stay empty until verified kanji data is added; they are marked "not ready".
 function kanjiOfLevel(level) {
   return KANJI_LIST.filter(function (item) { return item.jlpt === level; }).map(function (item) { return item.kanji; });
 }
-var WORLD_KANJI = { 1: kanjiOfLevel('N5'), 2: kanjiOfLevel('N4') };
+var WORLD_KANJI = { 1: kanjiOfLevel('N5'), 2: kanjiOfLevel('N4'), 3: kanjiOfLevel('N3') };
 
 var CAMPAIGN_WORLDS = [];
 var CAMPAIGN_STAGES = {}; // stage id -> stage
