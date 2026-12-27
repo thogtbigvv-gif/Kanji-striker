@@ -28,12 +28,15 @@
 - **Kanji collection and kanji cards (v0.11.0):** See which kanji you have discovered. Tap a collected kanji to open its **kanji card**: meaning, on / kun readings, common words, example sentences and the review state (mastery bar, next review time) of every question type. PREV / NEXT move through the collected kanji.
 - **Hangar (v0.14.0):** Spend the credits you earn on six ship upgrades (hull, deflector, engines, plasma core, autoloader, bomb bay). Higher upgrade levels need a higher pilot level. REFUND ALL gives every credit back.
 - **Arcade feel (v0.14.0):** Explosions with debris, smoke and shock rings, hit-stop on kills, muzzle flashes, kanji pop-ups, combo banners, a layered parallax space backdrop that changes per wave, and an animated HUD. All extra motion is reduced when the device asks for reduced motion.
+- **Soundtrack (v0.17.0):** Generated chiptune music in a Japanese scale, no audio files: a calm menu track, a driving battle track that gets busier on later waves, and a faster, darker boss track. It goes quieter while paused. MUSIC in Settings (off also when SOUND is off).
+- **Medals (v0.17.0):** 18 medals (combos, critical hits, flawless and perfect stages, each boss, clearing a world, kanji collected, endless waves, pilot level, first upgrade). Each pays credits once (1625 CR in total). New MEDALS screen in the menu; medals earned in a run are listed on the results screen.
+- **Vibration (v0.17.0):** Short vibrations on hits, bombs, critical hits and boss phases on phones that support it (most Android browsers; iPhone Safari does not). VIBRATION in Settings.
 - **Sound effects:** Generated sounds (no audio files): shots, explosions, armor hits, dash, power-ups, boss siren and laser. Can be turned off in Settings.
 - **Two game modes (v0.7.0):** PRESS START opens a mode screen. **CAMPAIGN** is the galaxy stage game. **ENDLESS** never stops: every ship that appears can be shot down for points, the waves get harder, and every 5th wave is a boss.
 - **Mobile-first design:** Optimized for portrait smartphone browsers with responsive Canvas rendering.
 - **Zero dependencies:** Pure **HTML5, CSS3 and Vanilla JavaScript**. No frameworks, no npm, no build tools.
 
-> Note: Only **World 1 (N5)** has kanji data so far (40 kanji, used in stages 1–4; stage 5 is the Boss Gate). Worlds 2–5 are marked "not ready" until their kanji are added.
+> Note: **World 1 (N5)** and **World 2 (N4)** have kanji data (40 kanji each, 10 new kanji in each of stages 1–4; stage 5 is the Boss Gate). Worlds 3–5 are marked "not ready" until their kanji are added. A world uses the kanji of its own JLPT level only (`WORLD_KANJI` in `js/data.js`).
 
 ---
 
@@ -69,7 +72,8 @@ Kanji-striker/
 │   ├── kanji-card.css    # Kanji card
 │   ├── polish.css        # UX/UI polish layer (v0.13.0)
 │   ├── arcade.css        # Arcade HUD, hangar menu button, pilot/credits results (v0.14.0)
-│   └── hangar.css        # HANGAR screen (v0.14.0)
+│   ├── hangar.css        # HANGAR screen (v0.14.0)
+│   └── medals.css        # MEDALS screen and button (v0.17.0)
 ├── manifest.webmanifest  # App name, colours and icons (install as an app)
 ├── sw.js             # Service worker: offline play and install. Must stay in the project root (v0.14.0 moved it out of js/)
 ├── icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png   # App icons (project root)
@@ -83,6 +87,7 @@ Kanji-striker/
     ├── storage.js    # localStorage: best score, kanji progress, campaign progress
     ├── progression.js # Player level, progression save, credit API, combat stats
     ├── audio.js      # Sound effects (tones and filtered noise)
+    ├── music.js      # Generated soundtrack (menu / battle / boss) and phone vibration (v0.17.0)
     ├── fx.js         # Particles, explosions, rings, hit-stop, screen flash, kanji pops, banners, sprite cache (v0.14.0)
     ├── backdrop.js   # Parallax space backdrop: nebula, planet, star layers (v0.14.0)
     ├── waves.js      # Wave system, stage plan, stage complete
@@ -92,14 +97,15 @@ Kanji-striker/
     ├── game.js       # Start / pause / menu, gameplay update, game loop
     ├── render.js     # Screens, HUD, canvas size, drawing
     ├── hangar.js     # HANGAR screen: buy and refund upgrades (v0.14.0)
+    ├── medals.js     # Medals and the MEDALS screen (v0.17.0)
     ├── input.js      # Touch / mouse / keyboard, buttons, window events
     ├── script.js     # Startup
     └── pwa.js        # Service worker registration and the INSTALL APP button (v0.11.2)
 ```
 
-The stylesheets are plain `<link>` files. **The load order in `index.html` matters** (later rules override earlier ones of the same strength): `base → buttons → menu → menu-attract → game → panels → how-to → results → galaxy → mode-select → kanji-card → polish → arcade → hangar`. To change a colour, edit `:root` in `css/base.css`.
+The stylesheets are plain `<link>` files. **The load order in `index.html` matters** (later rules override earlier ones of the same strength): `base → buttons → menu → menu-attract → game → panels → how-to → results → galaxy → mode-select → kanji-card → polish → arcade → hangar → medals`. To change a colour, edit `:root` in `css/base.css`.
 
-The scripts are plain `<script>` files (not ES modules) that share global variables, so **the load order in `index.html` matters**. Keep it exactly as listed above: `data → kanji-info → config → state → storage → progression → audio → fx → backdrop → waves → challenges → srs → enemies → arcade → endless → game → render → hangar → input → script → pwa`.
+The scripts are plain `<script>` files (not ES modules) that share global variables, so **the load order in `index.html` matters**. Keep it exactly as listed above: `data → kanji-info → config → state → storage → progression → audio → music → fx → backdrop → waves → challenges → srs → enemies → arcade → endless → game → render → hangar → medals → input → script → pwa`.
 
 ---
 
@@ -124,9 +130,11 @@ Progress is stored in the browser with `localStorage`. These keys must never be 
 - `kanjiStrikerHelpSeen` (HOW TO PLAY was shown once)
 - `kanjiStrikerLearning` (review / SRS data)
 - `kanjiStrikerProgressionV1` (credits and ship upgrades)
+- `kanjiStrikerMedals` (earned medals, added in v0.17.0)
+- `kanjiStrikerMusic`, `kanjiStrikerVibration` (`on` / `off` settings, added in v0.17.0)
 - `kanjiStrikerCampaignCorrupt`, `kanjiStrikerLearningCorrupt`, `kanjiStrikerProgressionV1Corrupt` (backup copies kept if a save could not be read)
 
-Settings → **RESET PROGRESS** clears all saved progress (credits and upgrades included). The sound setting is kept.
+Settings → **RESET PROGRESS** clears all saved progress (credits, upgrades and medals included). The sound, music and vibration settings are kept.
 
 ---
 
@@ -183,6 +191,22 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 - Fix: a ship escaping in ENDLESS no longer plays the hurt sound twice.
 
 ---
+
+### v0.17.0 – Music, medals, vibration
+
+- **Soundtrack:** `js/music.js` schedules chiptune notes with WebAudio a little ahead of time (steady beat even when a frame is late). Tracks: menu (84 BPM), battle (132 BPM, hi-hats double from wave 3), boss (150 BPM, 16th-note bass). Switches automatically: every screen outside the game plays the menu track, a run plays battle, a boss wave plays boss, game over / stage clear / boss defeat stop it for their jingles, pause ducks it. Settings → MUSIC.
+- **Medals:** `js/medals.js`, 18 medals with credit rewards paid once each (transaction id `medal:<id>`, so a reward can never be paid twice). MEDALS button on the main menu (shows earned / total), MEDALS screen, NEW MEDALS block on the results screen, a banner and jingle when one is earned during play. Medals an existing save already deserves (kanji collected, pilot level, worlds cleared) are given at start-up. Locked stages opened with a `?stage=` test link earn none.
+- **Vibration:** short patterns on damage, game over, bombs, critical hits, boss phases and boss defeat. Settings → VIBRATION (shows NOT SUPPORTED where the browser has no vibration).
+- New saved keys: `kanjiStrikerMedals`, `kanjiStrikerMusic`, `kanjiStrikerVibration`. No old key changed. RESET PROGRESS also clears the medals.
+- Files: new `js/music.js`, `js/medals.js`, `css/medals.css`; changed `index.html`, `sw.js` (file list and cache name), `js/config.js`, `js/state.js`, `js/enemies.js`, `js/arcade.js`, `js/fx.js`, `js/waves.js`, `js/game.js`, `js/render.js`, `js/hangar.js`, `js/input.js`, `js/script.js`.
+
+### v0.16.0 – World 2 (N4)
+
+- **World 2 "Rising Galaxy" is playable:** 40 N4 kanji with meaning (Mongolian), on / kun readings, 3 common words and an example sentence each. Stage 1: time and seasons (春 夏 秋 冬 朝 昼 夜 夕 早 明); stage 2: colours and nature (赤 青 黒 色 海 風 牛 鳥 肉 茶); stage 3: everyday verbs (歩 走 起 帰 売 持 借 貸 歌 写); stage 4: places and qualities (家 店 町 館 病 医 新 古 近 遠). Its Boss Gate is the RAIJIN DREADNOUGHT.
+- No meaning appears twice in the whole list (World 1 included), so every question has exactly one right answer.
+- World 1 now takes only the N5 kanji, so N4 kanji never appear in World 1 stages. ENDLESS uses the kanji of every unlocked stage, as before.
+- The kanji collection shows a heading for each world.
+- Files: `js/data.js` (kanji and `WORLD_KANJI`), `js/render.js` and `css/arcade.css` (collection headings), `index.html` (version), `sw.js` (cache name). Saved data is unchanged; World 1 progress carries over and World 2 opens after the World 1 Boss Gate.
 
 ### v0.15.0 – Combat and bosses
 
@@ -306,4 +330,4 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ## 📌 Version
 
-Current version: **v0.15.0** (shown in the footer of the menu).
+Current version: **v0.17.0** (shown in the footer of the menu).

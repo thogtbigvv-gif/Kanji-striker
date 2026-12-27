@@ -336,3 +336,17 @@
 .results-block.results-credits {
   border-top-color: #66e0ff;
 }
+
+/* v0.16.0: one heading row per world in the kanji collection */
+.collection-heading {
+  grid-column: 1 / -1;
+  padding: 8px 2px 4px;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  color: var(--c-gold);
+  border-bottom: 1px solid #2a2a3a;
+}
+
+.collection-heading:not(:first-child) {
+  margin-top: 8px;
+}

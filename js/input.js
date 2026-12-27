@@ -325,8 +325,28 @@ soundToggleButton.addEventListener('click', function () {
   soundEnabled = !soundEnabled;
   writeStorage(KEY_SOUND, soundEnabled ? 'on' : 'off');
   updateSoundButton();
+  musicSoundChanged();
   if (soundEnabled) {
     playCorrectSound();
+  }
+});
+
+// MUSIC and VIBRATION switches (v0.17.0, js/music.js)
+musicToggleButton.addEventListener('click', function () {
+  setMusicEnabled(!musicEnabled);
+  updateFeelButtons();
+});
+
+vibrationToggleButton.addEventListener('click', function () {
+  vibrationEnabled = !vibrationEnabled;
+  writeStorage(KEY_VIBRATION, vibrationEnabled ? 'on' : 'off');
+  updateFeelButtons();
+  if (vibrationEnabled && canVibrate()) {
+    try {
+      navigator.vibrate(30);
+    } catch {
+      /* ignore */
+    }
   }
 });
 
@@ -349,6 +369,7 @@ resetProgressButton.addEventListener('click', function () {
   removeStorage(KEY_CAMPAIGN + 'Corrupt');
   resetLearning(); // review data (js/srs.js)
   resetProgression(); // also clears kanjiStrikerProgressionV1 (Credits and future upgrades)
+  resetMedals(); // kanjiStrikerMedals
   settingsMessage.textContent = 'PROGRESS RESET';
   updateMenuInfo();
 });

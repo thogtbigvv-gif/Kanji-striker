@@ -63,7 +63,11 @@ function showOnly(section, showFooter) {
   modeSection.hidden = section !== modeSection;
   hangarSection.hidden = section !== hangarSection;
   gameSection.hidden = section !== gameSection;
+  medalsSection.hidden = section !== medalsSection;
   appFooter.hidden = !showFooter;
+  if (section !== gameSection) {
+    musicPlay('menu'); // every screen outside the game has the calm menu track
+  }
 }
 
 function showMenu() {
@@ -73,6 +77,9 @@ function showMenu() {
 
 // Progress strip and the "next stage" line on the main menu
 function updateMenuInfo() {
+  if (typeof updateMedalsButton === 'function') {
+    updateMedalsButton(); // js/medals.js loads after this file
+  }
   var earnedStars = 0;
   var maxStars = 0;
   for (var w = 0; w < CAMPAIGN_WORLDS.length; w++) {
@@ -416,6 +423,7 @@ function showResults() {
   resLevelUp.hidden = !(r.saved && pilot.level > runStartLevel);
   resCredits.textContent = '+' + (r.credits || 0) + ' CR';
   resCreditsTotal.textContent = 'BALANCE ' + getCredits() + ' CR';
+  fillResultMedals();
 
   // Kanji learning summary
   var newList = [];
@@ -490,12 +498,30 @@ function describeKanjiReview(review) {
   return text;
 }
 
+function makeCollectionHeading(level) {
+  var heading = makeEl('p', 'collection-heading');
+  var world = null;
+  for (var w = 0; w < WORLD_DEFS.length; w++) {
+    if (WORLD_DEFS[w].jlpt === level) {
+      world = WORLD_DEFS[w];
+    }
+  }
+  heading.textContent = world ? 'WORLD ' + world.id + '  ' + level + '  ' + world.name.toUpperCase() : level;
+  return heading;
+}
+
 function buildCollection() {
   clearChildren(collectionGrid);
 
   var collected = 0;
+  var lastLevel = null;
   for (var i = 0; i < KANJI_LIST.length; i++) {
     var item = KANJI_LIST[i];
+    // A heading row before the first kanji of every JLPT level (= every world)
+    if (item.jlpt !== lastLevel) {
+      lastLevel = item.jlpt;
+      collectionGrid.appendChild(makeCollectionHeading(item.jlpt));
+    }
     var entry = progress[item.kanji];
     var hits = entry && typeof entry.hits === 'number' ? entry.hits : 0;
 
