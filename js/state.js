@@ -157,7 +157,7 @@ try {
 
 // Numbers of one run (added to the stage result)
 function newRunStats() {
-  return { correct: 0, wrong: 0, missed: 0, maxCombo: 0, shotsFired: 0, shotsHit: 0, bombsUsed: 0, crits: 0 };
+  return { correct: 0, wrong: 0, missed: 0, maxCombo: 0, shotsFired: 0, shotsHit: 0, bombsUsed: 0, crits: 0, hpLost: 0 };
 }
 
 var question = KANJI_LIST[0];

@@ -182,6 +182,7 @@ function critFx(x, y) {
   }
   flashScreen('255, 220, 120', 0.12, 0.2);
   playCritSound();
+  buzz(15);
 }
 
 // The boss blows up: several explosions, a huge ring and a white-out

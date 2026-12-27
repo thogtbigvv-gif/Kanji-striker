@@ -1,0 +1,151 @@
+/* KANJI STRIKER - MEDALS screen, the MEDALS menu button and the NEW MEDALS block of the results (v0.17.0).
+   Loaded after hangar.css. Rows follow the hangar's spec-sheet look: a colour tick, hairline dividers, no cards. */
+
+.menu-button-medals {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  color: var(--c-gold);
+  border-color: #8a6d00;
+  background: linear-gradient(90deg, rgba(255, 210, 31, 0.1), transparent 70%);
+  box-shadow: 0 3px 0 #4a3a00;
+}
+
+.menu-button-medals:active {
+  box-shadow: none;
+}
+
+.screen-medals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 12px;
+}
+
+.medals-hint {
+  font-size: 0.72rem;
+  color: var(--c-muted);
+}
+
+.medals-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+}
+
+.medal-row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 6px 9px 10px;
+  border-bottom: 1px solid #22222f;
+  box-shadow: inset 3px 0 0 #33334a;
+  color: #6c6c84;
+}
+
+.medal-row.is-earned {
+  color: #ffffff;
+  box-shadow: inset 3px 0 0 var(--c-gold);
+  background: linear-gradient(90deg, rgba(255, 210, 31, 0.1), transparent 55%);
+}
+
+.medal-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  font-family: var(--font-kanji);
+  font-size: 1.35rem;
+  font-weight: bold;
+  color: #4a4a60;
+  background-color: #14141c;
+  /* angled badge, like the hangar tags */
+  clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 100%, 0 100%, 0 25%);
+}
+
+.medal-row.is-earned .medal-icon {
+  color: #1a1200;
+  background: linear-gradient(135deg, #fff1a8, var(--c-gold) 55%, #c79a00);
+}
+
+.medal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.medal-name {
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.medal-desc {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--c-muted);
+}
+
+.medal-row.is-earned .medal-desc {
+  color: #c8c8d8;
+}
+
+.medal-reward {
+  font-size: 0.75rem;
+  font-weight: bold;
+  white-space: nowrap;
+  color: #4a6a78;
+}
+
+.medal-row.is-earned .medal-reward {
+  color: #66e0ff;
+}
+
+/* Results: medals earned in this run */
+.results-block.results-medals {
+  border-top-color: #ff9a3c;
+}
+
+.medal-list-inline .medal-row {
+  padding-left: 8px;
+  animation: medalIn 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) backwards;
+}
+
+.medal-list-inline .medal-row:nth-child(2) { animation-delay: 0.12s; }
+.medal-list-inline .medal-row:nth-child(3) { animation-delay: 0.24s; }
+
+@keyframes medalIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (max-height: 640px) {
+  .menu-button-medals {
+    min-height: 34px;
+    padding: 4px 8px;
+  }
+  .medals-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .medal-list-inline .medal-row {
+    animation: none;
+  }
+}
+
+/* The extra MEDALS row needs the room on short phones: the decorative "FREE PLAY" line steps aside */
+@media (max-height: 600px) {
+  .menu-credit {
+    display: none;
+  }
+}

@@ -95,6 +95,9 @@ function beginRun() {
 
   resetBattlefield();
   runStats = newRunStats();
+  medalsRunStart();
+  musicPlay('battle');
+  musicSetIntensity(0);
   runKanji = {};
   recordPriorHits();
   if (resultsTimer !== null) {
@@ -187,6 +190,7 @@ function pauseGame() {
     return;
   }
   currentState = STATE_PAUSED;
+  musicDuck(true);
   resetDrag();
   keysDown = {};
   keyFireHeld = false;
@@ -198,6 +202,7 @@ function resumeGame() {
     return;
   }
   currentState = STATE_PLAYING;
+  musicDuck(false);
   setPauseButton(false);
 }
 

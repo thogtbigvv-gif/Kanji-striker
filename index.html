@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/polish.css">
   <link rel="stylesheet" href="css/arcade.css">
   <link rel="stylesheet" href="css/hangar.css">
+  <link rel="stylesheet" href="css/medals.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath fill=%27%23ffd21f%27 d=%27M7 1h2v3h2v3h2v4h-2v2H5v-2H3V7h2V4h2z%27/%3E%3Cpath fill=%27%23d4143c%27 d=%27M6 12h4v2H6z%27/%3E%3C/svg%3E">
   <script src="js/data.js" defer></script>
   <script src="js/kanji-info.js" defer></script>
@@ -34,6 +35,7 @@
   <script src="js/storage.js" defer></script>
   <script src="js/progression.js" defer></script>
   <script src="js/audio.js" defer></script>
+  <script src="js/music.js" defer></script>
   <script src="js/fx.js" defer></script>
   <script src="js/backdrop.js" defer></script>
   <script src="js/waves.js" defer></script>
@@ -45,6 +47,7 @@
   <script src="js/game.js" defer></script>
   <script src="js/render.js" defer></script>
   <script src="js/hangar.js" defer></script>
+  <script src="js/medals.js" defer></script>
   <script src="js/input.js" defer></script>
   <script src="js/script.js" defer></script>
   <script src="js/pwa.js" defer></script>
@@ -87,6 +90,7 @@
             <button id="galaxyMapButton" class="menu-button" type="button">GALAXY MAP</button>
             <button id="hangarButton" class="menu-button menu-button-hangar" type="button">HANGAR<span id="hangarBadge" class="hangar-badge" hidden></span></button>
           </div>
+          <button id="medalsButton" class="menu-button menu-button-medals" type="button">MEDALS 0/18</button>
           <div class="menu-row">
             <button id="kanjiCollectionButton" class="menu-button menu-button-small" type="button">KANJI</button>
             <button id="howToButton" class="menu-button menu-button-small" type="button">HELP</button>
@@ -171,12 +175,27 @@
       </header>
       <div class="settings-list">
         <button id="soundToggleButton" class="menu-button" type="button">SOUND: ON</button>
+        <button id="musicToggleButton" class="menu-button" type="button">MUSIC: ON</button>
+        <button id="vibrationToggleButton" class="menu-button" type="button">VIBRATION: ON</button>
         <button id="installAppButton" class="menu-button" type="button">INSTALL APP</button>
         <button id="resetProgressButton" class="menu-button menu-button-danger" type="button">RESET PROGRESS</button>
         <p id="settingsMessage" class="settings-message" role="status"></p>
       </div>
       <div class="panel-actions">
         <button id="settingsBackButton" class="menu-button" type="button">BACK</button>
+      </div>
+    </section>
+
+    <!-- MEDALS (v0.17.0) -->
+    <section id="medalsSection" class="screen screen-medals" aria-labelledby="medalsTitle" hidden>
+      <header class="panel-header">
+        <h2 id="medalsTitle" class="panel-title">MEDALS</h2>
+        <p id="medalsSummary" class="panel-summary" role="status">EARNED 0 / 18</p>
+        <p class="panel-summary medals-hint" lang="mn">Медаль бүр нэг удаа кредит олгоно.</p>
+      </header>
+      <div id="medalsList" class="medals-list" role="list"></div>
+      <div class="panel-actions">
+        <button id="medalsBackButton" class="menu-button" type="button">BACK</button>
       </div>
     </section>
 
@@ -334,6 +353,11 @@
           <div class="pilot-track" aria-hidden="true"><i id="resPilotFill"></i></div>
         </div>
 
+        <div id="resMedals" class="results-block results-medals" hidden>
+          <h3 class="results-block-title">NEW MEDALS</h3>
+          <div id="resMedalsList" class="medal-list-inline"></div>
+        </div>
+
         <div class="results-block results-credits">
           <h3 class="results-block-title">CREDITS</h3>
           <p class="credits-line"><span id="resCredits" class="credits-earned">+0</span><span id="resCreditsTotal" class="credits-total">BALANCE 0</span></p>
@@ -373,7 +397,7 @@
 
     <!-- APP FOOTER -->
     <footer id="appFooter" class="app-footer">
-      <small id="versionLabel">v0.16.0</small>
+      <small id="versionLabel">v0.17.0</small>
     </footer>
 
   </div>

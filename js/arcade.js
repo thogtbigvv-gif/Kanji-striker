@@ -362,6 +362,7 @@ function spawnBoss() {
     chipTimer: 0
   };
   showToast('WARNING: ' + type.name + ' APPROACHING', '#ff6b86');
+  musicPlay('boss');
   playBossWarningSound();
   setBackdropTheme(4);
   backdropWarp(0.6);
@@ -542,6 +543,7 @@ function damageBoss(amount, big) {
     hitStop(HITSTOP_PHASE);
     addShake(7, 0.4);
     showBanner('PHASE ' + phase, boss.type.taunts[phase - 2], bossPalette().R, 1.4);
+    buzz(90);
     playTone(110, 0.35, 'sawtooth', 0.07, 0, 60);
     playTone(220, 0.2, 'square', 0.05, 0.2, 440);
   }
@@ -569,6 +571,9 @@ function defeatBoss() {
   rescueTimer = -1;
   showToast('BOSS DEFEATED   +' + BOSS_DEFEAT_BONUS, '#ffd21f');
   showBanner(boss.type.down, '+' + BOSS_DEFEAT_BONUS, '#ffd21f', 1.8);
+  musicStop();
+  buzz([60, 40, 120]);
+  medalsOnBossDefeated(boss.type.id);
   playTone(523, 0.12, 'square', 0.07);
   playTone(659, 0.12, 'square', 0.07, 0.12);
   playTone(784, 0.12, 'square', 0.07, 0.24);
@@ -584,6 +589,7 @@ function useBomb() {
   }
   bombs -= 1;
   runStats.bombsUsed += 1;
+  buzz(70);
   bombFlash = 0.4;
   addShake(SHAKE_BOMB, SHAKE_BOMB_TIME);
   var cleared = 0;

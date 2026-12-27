@@ -9,7 +9,7 @@
 // Your progress is NOT stored here (it lives in localStorage), so an update never touches it.
 // When you add or rename a file, add it to APP_FILES and change the number in CACHE_NAME.
 
-var CACHE_NAME = 'kanji-striker-v0.16.0';
+var CACHE_NAME = 'kanji-striker-v0.17.0';
 
 var APP_FILES = [
   './',
@@ -29,6 +29,7 @@ var APP_FILES = [
   'css/polish.css',
   'css/arcade.css',
   'css/hangar.css',
+  'css/medals.css',
   'js/data.js',
   'js/kanji-info.js',
   'js/config.js',
@@ -36,6 +37,7 @@ var APP_FILES = [
   'js/storage.js',
   'js/progression.js',
   'js/audio.js',
+  'js/music.js',
   'js/fx.js',
   'js/backdrop.js',
   'js/waves.js',
@@ -47,6 +49,7 @@ var APP_FILES = [
   'js/game.js',
   'js/render.js',
   'js/hangar.js',
+  'js/medals.js',
   'js/input.js',
   'js/script.js',
   'js/pwa.js',

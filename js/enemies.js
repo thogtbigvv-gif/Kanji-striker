@@ -344,7 +344,9 @@ function loseHp(amount, quiet, learningHit) {
     }
   }
   hp -= amount;
+  runStats.hpLost += amount;
   waveHpLost = true;
+  buzz(learningHit ? 25 : 45);
   addFloater(player.x + 18, player.y - 52, '-' + amount + ' HP', '#ff4d6d');
   if (!learningHit) {
     powerLevel = Math.max(0, powerLevel - 1); // contact damage (crash / enemy shot) costs one P level; the combo reset already punishes a wrong answer
@@ -376,6 +378,8 @@ function loseHp(amount, quiet, learningHit) {
       recordStageResult(currentStageId, score, false, 0); // counts the attempt and keeps the stage best score
     }
     awardRunCredits(false, 0, false); // a failed run still pays its answer credits
+    musicStop();
+    buzz([80, 60, 160]);
     playGameOverSound();
   } else if (!quiet) {
     playHurtSound();
@@ -444,6 +448,7 @@ function correctHit(data, x, y, kind, crit) {
   if (boss && boss.state === 'fight') {
     damageBoss(BOSS_ANSWER_DAMAGE * (crit ? CRIT_BOSS_MULT : 1), true); // KANJI STRIKE: a correct answer hits the boss hard
   }
+  medalsOnAnswer(crit);
   if (answered % POWERUP_EVERY === 0) {
     dropPowerup(x, y);
   }

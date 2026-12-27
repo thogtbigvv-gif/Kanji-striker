@@ -123,6 +123,7 @@ function makeHangarRow(id) {
     var result = buyUpgrade(id);
     if (result.ok) {
       playPowerupSound();
+      medalsOnUpgrade();
       hangarSay(info.name + ' LEVEL ' + result.level + '!', false);
       buildHangar(id);
     } else if (result.reason === 'insufficient') {

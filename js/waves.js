@@ -382,6 +382,10 @@ function beginWave(index) {
   waveState.groupIndex = 0;
   waveState.groupTimer = 0;
   waveHpLost = false; // every wave starts "perfect"
+  musicSetIntensity(index);
+  if (gameMode === MODE_ENDLESS) {
+    medalsOnEndlessWave(index);
+  }
   waveState.pathRollIndex = -1;
   waveState.pathRoll = null;
   waveState.pathWait = 0;
@@ -639,6 +643,8 @@ function completeStage() {
     time: Math.round(totalTime * 10) / 10 // seconds played (pauses are not counted)
   };
   finishStageRewards();
+  musicStop();
+  medalsOnStageClear(stageResult);
   playStageCompleteSound();
   var finishedStageId = currentStageId;
   resultsTimer = setTimeout(function () {

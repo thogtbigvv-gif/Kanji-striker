@@ -17,6 +17,9 @@ var KEY_CAMPAIGN = 'kanjiStrikerCampaign'; // new key; the keys above are never 
 var KEY_HELP = 'kanjiStrikerHelpSeen';       // set after the HOW TO PLAY screen was shown once
 var KEY_XP = 'kanjiStrikerXp';             // total XP earned from stage results (added in v0.4.0)
 var KEY_ENDLESS_BEST = 'kanjiStrikerEndlessBest'; // best score of the ENDLESS mode (added in v0.7.0)
+var KEY_MUSIC = 'kanjiStrikerMusic';         // 'on' / 'off': the soundtrack (added in v0.17.0)
+var KEY_VIBRATION = 'kanjiStrikerVibration'; // 'on' / 'off': phone vibration (added in v0.17.0)
+var KEY_MEDALS = 'kanjiStrikerMedals';       // earned medals (added in v0.17.0)
 
 // ---------- Game modes (v0.7.0) ----------
 var MODE_CAMPAIGN = 'campaign'; // galaxy stages, one correct kanji per question
