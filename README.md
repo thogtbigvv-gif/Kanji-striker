@@ -32,7 +32,8 @@
 - **Medals (v0.17.0):** 19 medals (combos, critical hits, flawless and perfect stages, each boss, clearing a world, kanji collected, endless waves, pilot level, first upgrade). Each pays credits once (1875 CR in total). New MEDALS screen in the menu; medals earned in a run are listed on the results screen.
 - **Vibration (v0.17.0):** Short vibrations on hits, bombs, critical hits and boss phases on phones that support it (most Android browsers; iPhone Safari does not). VIBRATION in Settings.
 - **Sound effects:** Generated sounds (no audio files): shots, explosions, armor hits, dash, power-ups, boss siren and laser. Can be turned off in Settings.
-- **Two game modes (v0.7.0):** PRESS START opens a mode screen. **CAMPAIGN** is the galaxy stage game. **ENDLESS** never stops: shoot the BONUS kanji to build your combo (v0.18.0), the waves get harder, and every 5th wave is a boss.
+- **Daily review (v0.19.0):** A two-minute run of the kanji that are due today, asked in the type you know least (meaning, reading, word or sentence). The answer is never shown, missed kanji come back, the ship cannot be destroyed, and finishing once a day builds a streak.
+- **Three game modes:** PRESS START opens a mode screen. **CAMPAIGN** is the galaxy stage game. **ENDLESS** never stops: shoot the BONUS kanji to build your combo (v0.18.0), the waves get harder, and every 5th wave is a boss.
 - **Mobile-first design:** Optimized for portrait smartphone browsers with responsive Canvas rendering.
 - **Zero dependencies:** Pure **HTML5, CSS3 and Vanilla JavaScript**. No frameworks, no npm, no build tools.
 
@@ -97,6 +98,7 @@ Kanji-striker/
     ├── game.js       # Start / pause / menu, gameplay update, game loop
     ├── render.js     # Screens, HUD, canvas size, drawing
     ├── hangar.js     # HANGAR screen: buy and refund upgrades (v0.14.0)
+    ├── review.js     # DAILY REVIEW mode and streak (v0.19.0)
     ├── medals.js     # Medals and the MEDALS screen (v0.17.0)
     ├── input.js      # Touch / mouse / keyboard, buttons, window events
     ├── script.js     # Startup
@@ -105,7 +107,7 @@ Kanji-striker/
 
 The stylesheets are plain `<link>` files. **The load order in `index.html` matters** (later rules override earlier ones of the same strength): `base → buttons → menu → menu-attract → game → panels → how-to → results → galaxy → mode-select → kanji-card → polish → arcade → hangar → medals`. To change a colour, edit `:root` in `css/base.css`.
 
-The scripts are plain `<script>` files (not ES modules) that share global variables, so **the load order in `index.html` matters**. Keep it exactly as listed above: `data → kanji-info → config → state → storage → progression → audio → music → fx → backdrop → waves → challenges → srs → enemies → arcade → endless → game → render → hangar → medals → input → script → pwa`.
+The scripts are plain `<script>` files (not ES modules) that share global variables, so **the load order in `index.html` matters**. Keep it exactly as listed above: `data → kanji-info → config → state → storage → progression → audio → music → fx → backdrop → waves → challenges → srs → enemies → arcade → endless → review → game → render → hangar → medals → input → script → pwa`.
 
 ---
 
@@ -131,10 +133,11 @@ Progress is stored in the browser with `localStorage`. These keys must never be 
 - `kanjiStrikerLearning` (review / SRS data)
 - `kanjiStrikerProgressionV1` (credits and ship upgrades)
 - `kanjiStrikerMedals` (earned medals, added in v0.17.0)
+- `kanjiStrikerDaily` (daily review streak, added in v0.19.0): `{ v: 1, last: 'YYYY-MM-DD', streak, best, total }`. `last` is the local day of the last finished review.
 - `kanjiStrikerMusic`, `kanjiStrikerVibration` (`on` / `off` settings, added in v0.17.0)
 - `kanjiStrikerCampaignCorrupt`, `kanjiStrikerLearningCorrupt`, `kanjiStrikerProgressionV1Corrupt` (backup copies kept if a save could not be read)
 
-Settings → **RESET PROGRESS** clears all saved progress (credits, upgrades and medals included). The sound, music and vibration settings are kept.
+Settings → **RESET PROGRESS** clears all saved progress (credits, upgrades, medals and the review streak included). The sound, music and vibration settings are kept.
 
 ---
 
@@ -191,6 +194,14 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 - Fix: a ship escaping in ENDLESS no longer plays the hurt sound twice.
 
 ---
+
+### v0.19.0 – Long-term memory
+
+- **Fix: the review schedule only counts spaced answers.** Before, four quick right answers in one run pushed the next review 180 days away, and a right answer seconds after a mistake waited 3 days. Now an interval grows by the share of it that has really passed, several answers in one sitting count as one review, and a kanji that was missed is checked again the next day.
+- An answer given while the question bar shows the kanji itself ("NEW KANJI") only counts as *seen*: the first real recall is due 10 minutes later.
+- New mode **DAILY REVIEW** (`js/review.js`, settings in `config.js` "Daily review"): up to 12 due, missed or weak kanji, filled up to 8 with the ones not seen for the longest time. Needs 4 kanji the player has met. The first finished review of a day gives +50 XP and +40 CR.
+- The main menu shows how many kanji are due.
+- Save data: new key `kanjiStrikerDaily`. `kanjiStrikerLearning` keeps its format and content. Long intervals saved by older versions are not rewritten: they correct themselves at the next answer, and DAILY REVIEW fills short sessions with the kanji not seen for the longest time.
 
 ### v0.18.0 – World 3 (N3), knowledge first
 
@@ -343,4 +354,4 @@ To change how the game feels (speeds, damage, fire rate, power-up drop rate, wav
 
 ## 📌 Version
 
-Current version: **v0.18.0** (shown in the footer of the menu).
+Current version: **v0.19.0** (shown in the footer of the menu).

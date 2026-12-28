@@ -234,6 +234,11 @@ modeCampaignButton.addEventListener('click', function () {
   }
 });
 modeEndlessButton.addEventListener('click', startEndless);
+modeReviewButton.addEventListener('click', function () {
+  if (!startReview()) {
+    modeMessage.textContent = 'Эхлээд CAMPAIGN-д ' + REVIEW_NEEDED + ' канжи сур';
+  }
+});
 modeBackButton.addEventListener('click', showMenu);
 galaxyMapButton.addEventListener('click', showGalaxyMap);
 howToButton.addEventListener('click', function () {
@@ -370,6 +375,7 @@ resetProgressButton.addEventListener('click', function () {
   resetLearning(); // review data (js/srs.js)
   resetProgression(); // also clears kanjiStrikerProgressionV1 (Credits and future upgrades)
   resetMedals(); // kanjiStrikerMedals
+  resetDaily(); // kanjiStrikerDaily
   settingsMessage.textContent = 'PROGRESS RESET';
   updateMenuInfo();
 });

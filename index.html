@@ -44,6 +44,7 @@
   <script src="js/enemies.js" defer></script>
   <script src="js/arcade.js" defer></script>
   <script src="js/endless.js" defer></script>
+  <script src="js/review.js" defer></script>
   <script src="js/game.js" defer></script>
   <script src="js/render.js" defer></script>
   <script src="js/hangar.js" defer></script>
@@ -120,6 +121,19 @@
             <span class="mode-card-desc" lang="mn">Galaxy-н stage-үүд. Монгол утгад таарах kanji-г буудаж, boss-той тулна.</span>
             <span id="modeCampaignMeta" class="mode-card-meta"></span>
             <span id="modeCampaignStars" class="mode-card-stars"></span>
+          </span>
+          <span class="mode-card-go" aria-hidden="true">&#9654;</span>
+        </button>
+        <button id="modeReviewButton" class="mode-card mode-card-review" type="button">
+          <span class="mode-card-art" aria-hidden="true">
+            <i class="mode-ring"></i>
+            <span class="mode-kanji" lang="ja">&#24489;</span>
+          </span>
+          <span class="mode-card-body">
+            <span class="mode-card-tag">MEMORY</span>
+            <span class="mode-card-title">DAILY REVIEW</span>
+            <span class="mode-card-desc" lang="mn">Мартахаас өмнө давт. Хугацаа нь болсон канжигаа 2 минутад сэргээнэ.</span>
+            <span id="modeReviewMeta" class="mode-card-meta"></span>
           </span>
           <span class="mode-card-go" aria-hidden="true">&#9654;</span>
         </button>
@@ -213,6 +227,7 @@
         <li class="how-item"><span class="how-icon">&#39740;</span><div><h3>BOSS</h3><p lang="mn">Боссын хуяг сумыг бараг нэвтрүүлэхгүй. Kanji-г зөв буудвал цөм нь хэдэн секунд нээгдэнэ, тэр үед боссыг бууд. Буруу хариулбал босс засагдана.</p></div></li>
         <li class="how-item"><span class="how-icon">&#9670;</span><div><h3>POWER-UPS</h3><p lang="mn">Унасан капсулыг хөлгөөрөө цохиж ав.</p></div></li>
         <li class="how-item"><span class="how-icon">&#9881;</span><div><h3>HANGAR</h3><p lang="mn">Тоглолт бүр credit өгнө. HANGAR-т хөлгөө сайжруул. Keyboard: &larr;&rarr; хөдөлгөх, Z буудах, Space dash, B bomb, P пауз.</p></div></li>
+        <li class="how-item"><span class="how-icon" lang="ja">&#24489;</span><div><h3>DAILY REVIEW</h3><p lang="mn">Тоглоом канжи бүрийг мартахаас чинь өмнө давтуулна. Зөв санавал дараагийн давталт холдож, алдвал ойртоно. Энд kanji-г харуулахгүй, өөрөө санана. Өдөр бүр нэг удаа хийвэл STREAK өснө. Хөлөг сүйрэхгүй.</p></div></li>
         <li class="how-item"><span class="how-icon">&infin;</span><div><h3>ENDLESS</h3><p lang="mn">Төгсгөлгүй горим. Дээрх утгад таарах BONUS kanji-г бууд: зөвхөн энэ нь комбо өсгөнө. BONUS харагдаж байхад өөр хөлөг буудвал, эсвэл BONUS-ыг алдвал HP хасагдана. BONUS байхгүй үед бусдыг нь чөлөөтэй бууд.</p></div></li>
       </ul>
       <div class="panel-actions">
@@ -339,10 +354,10 @@
         <div class="results-block">
           <h3 class="results-block-title">XP EARNED</h3>
           <ul class="xp-list">
-            <li class="xp-row"><span>STAGE CLEAR</span><span id="resXpClear">+0</span></li>
+            <li class="xp-row"><span id="resXpClearLabel">STAGE CLEAR</span><span id="resXpClear">+0</span></li>
             <li class="xp-row"><span id="resXpAnswersLabel">CORRECT ANSWERS</span><span id="resXpAnswers">+0</span></li>
             <li class="xp-row"><span id="resXpWavesLabel">WAVES CLEARED</span><span id="resXpWaves">+0</span></li>
-            <li class="xp-row"><span>3-STAR BONUS</span><span id="resXpBonus">+0</span></li>
+            <li class="xp-row"><span id="resXpBonusLabel">3-STAR BONUS</span><span id="resXpBonus">+0</span></li>
             <li class="xp-row xp-total"><span>TOTAL</span><span id="resXpTotal">+0 XP</span></li>
           </ul>
           <p id="resXpOverall" class="results-note">TOTAL XP 0</p>
@@ -398,7 +413,7 @@
 
     <!-- APP FOOTER -->
     <footer id="appFooter" class="app-footer">
-      <small id="versionLabel">v0.18.0</small>
+      <small id="versionLabel">v0.19.0</small>
     </footer>
 
   </div>

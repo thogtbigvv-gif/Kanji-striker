@@ -476,7 +476,8 @@ function buildChallengeFor(item) {
   }
   var saved = progress[item.kanji];
   var hits = saved && typeof saved.hits === 'number' ? saved.hits : 0;
-  if (hits < CHALLENGE_MIN_HITS) {
+  var wanted = gameMode === MODE_REVIEW ? reviewCategory(item.kanji) : null; // the type that is due (js/review.js)
+  if (hits < CHALLENGE_MIN_HITS && !(wanted && wanted !== 'kanji')) {
     noteChallengeAsked('kanji', '');
     return null; // not known well enough yet: plain kanji question
   }
@@ -501,6 +502,11 @@ function buildChallengeFor(item) {
     }
     if (others > 0) {
       weights[lastChallengeType] = 0;
+    }
+  }
+  if (wanted) {
+    for (i = 0; i < types.length; i++) {
+      weights[types[i]] = types[i] === wanted ? 1 : 0;
     }
   }
   var unlocked = unlockedKanjiSet();
@@ -588,6 +594,15 @@ function relabelEnemies() {
 }
 
 // ---------- Question bar and feedback ----------
+// True when the question bar shows the kanji itself (a new kanji is matched first, recalled later)
+function questionShowsAnswer() {
+  if (!question || challenge || gameMode !== MODE_CAMPAIGN || LEARN_HINT_HITS <= 0) {
+    return false;
+  }
+  var seen = progress[question.kanji];
+  return (seen && typeof seen.hits === 'number' ? seen.hits : 0) < LEARN_HINT_HITS;
+}
+
 // What the question bar shows: { label, text, reading, long }
 function getQuestionBarInfo() {
   if (challenge) {
@@ -596,17 +611,13 @@ function getQuestionBarInfo() {
   // Learning hint: a kanji the player has hardly answered yet is shown together with its meaning, so the first
   // meetings are "match what you see" and not a blind guess. After LEARN_HINT_HITS correct answers the bar
   // shows the meaning only (recall). The ENDLESS mode keeps the plain question.
-  if (question && gameMode !== MODE_ENDLESS && LEARN_HINT_HITS > 0) {
-    var seen = progress[question.kanji];
-    var seenHits = seen && typeof seen.hits === 'number' ? seen.hits : 0;
-    if (seenHits < LEARN_HINT_HITS) {
-      return {
-        label: 'NEW KANJI - SHOOT IT',
-        text: question.kanji + ' = ' + question.meaning.toUpperCase(),
-        reading: '',
-        long: false
-      };
-    }
+  if (questionShowsAnswer()) {
+    return {
+      label: 'NEW KANJI - SHOOT IT',
+      text: question.kanji + ' = ' + question.meaning.toUpperCase(),
+      reading: '',
+      long: false
+    };
   }
   return {
     label: gameMode === MODE_ENDLESS ? 'BONUS KANJI FOR' : 'SHOOT THE KANJI FOR',

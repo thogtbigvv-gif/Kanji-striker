@@ -171,6 +171,28 @@
   --enter-delay: 0.24s;
 }
 
+/* DAILY REVIEW (v0.19.0) is cyan; the text line glows while kanji are due */
+.mode-card-review {
+  --mode-color: #66e0ff;
+  --mode-dark: #1c6f8c;
+  --mode-glow: rgba(102, 224, 255, 0.5);
+  --enter-delay: 0.17s;
+}
+
+.mode-card-review .mode-ring {
+  animation-duration: 20s;
+}
+
+.mode-card-review.is-due .mode-card-meta {
+  color: var(--c-gold);
+}
+
+.mode-kanji {
+  font-size: 1.9rem;
+  font-weight: bold;
+  line-height: 1;
+}
+
 @keyframes modeCardIn {
   from {
     opacity: 0;
@@ -435,7 +457,7 @@
 }
 
 /* ---------- SMALL SCREENS ---------- */
-@media (max-height: 700px), (max-width: 340px) {
+@media (max-height: 820px), (max-width: 340px) {
   .screen-mode {
     padding-top: 14px;
     gap: 10px;
@@ -477,6 +499,30 @@
 
   .mode-subtitle {
     display: none;
+  }
+}
+
+/* Three cards on a very short screen: the descriptions go, HELP explains the modes */
+@media (max-height: 700px) {
+  .mode-list {
+    gap: 10px;
+  }
+
+  .screen-mode .mode-card-desc {
+    display: none;
+  }
+}
+
+/* Extremely short windows: the list scrolls, BACK stays in reach */
+@media (max-height: 540px) {
+  .mode-list {
+    min-height: 0;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+
+  .mode-card {
+    flex-shrink: 0;
   }
 }
 

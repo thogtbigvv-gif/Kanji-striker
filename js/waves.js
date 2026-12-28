@@ -561,6 +561,10 @@ function awardWaveBonus(isLastWave) {
 
 // Runs at the end of every playing frame (after dead enemies were removed)
 function checkWaveCleared() {
+  if (currentState === STATE_PLAYING && gameMode === MODE_REVIEW && reviewFinished) {
+    completeReview();
+    return;
+  }
   if (currentState !== STATE_PLAYING || waveState.phase !== 'clearing') {
     return;
   }

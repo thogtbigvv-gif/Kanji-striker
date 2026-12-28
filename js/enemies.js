@@ -97,7 +97,7 @@ function pickQuestion() {
         promoteSeen = en;
       }
     } else if (hasTime && en.kind !== 'split' && en.kind !== 'mini' && !en.entering && en.data !== question &&
-        decoyPool.indexOf(en.data) !== -1 && (fallback === null || en.y < fallback.y)) {
+        gameMode !== MODE_REVIEW && decoyPool.indexOf(en.data) !== -1 && (fallback === null || en.y < fallback.y)) {
       fallback = en;
     }
   }
@@ -113,7 +113,8 @@ function pickQuestion() {
   }
   // Wave-linked review (srs.js): a missed kanji coming back, or a kanji of an earlier stage that needs review.
   // A flying ship takes it over only while its kanji is still hidden above the screen.
-  var forced = srsForcedKanji(onScreen);
+  // Daily review: the next kanji of its list, by the same rule.
+  var forced = gameMode === MODE_REVIEW ? reviewNextKanji(onScreen) : srsForcedKanji(onScreen);
   if (forced !== null && promote !== null && promote.y > KANJI_VISIBLE_Y) {
     forced = null; // the ship's kanji is already visible: never swap it in front of the player
   }
@@ -391,6 +392,10 @@ function loseHp(amount, quiet, learningHit) {
   if (!learningHit) {
     impactFx(player.x, player.y - 6, '#ff6b86');
   }
+  if (hp <= 0 && gameMode === MODE_REVIEW) {
+    hp = Math.round(combatStats.maxHp * REVIEW_REPAIR); // a review always goes on to the end
+    showBanner('EMERGENCY REPAIR', 'KEEP GOING', '#66e0ff', 1.1);
+  }
   if (hp <= 0) {
     hp = 0;
     explodeFx(player.x, player.y, ['#e0123c', '#ff6b86', '#aeb6c6', '#8a0a26'], 1.8, '#ffd21f');
@@ -487,6 +492,10 @@ function correctHit(data, x, y, kind, crit) {
     }
   }
   medalsOnAnswer(crit);
+  if (gameMode === MODE_REVIEW && reviewAnswered(data.kanji, missedSerial !== questionSerial)) {
+    updateHud();
+    return; // the last kanji of the list: checkWaveCleared ends the run
+  }
   if (answered % POWERUP_EVERY === 0) {
     dropPowerup(x, y);
   }

@@ -59,6 +59,9 @@ function saveBestScore() {
 
 // Saves the score as the best score if it is higher. Returns true when it is a new best.
 function commitBestScore() {
+  if (gameMode === MODE_REVIEW) {
+    return false; // a review is not a score run
+  }
   if (gameMode === MODE_ENDLESS) {
     // the endless mode keeps its own best score, so it never mixes with the campaign HI-SCORE
     if (score > endlessBest) {

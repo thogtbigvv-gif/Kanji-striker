@@ -155,6 +155,12 @@ function restartCurrentStage() {
     startEndless();
     return;
   }
+  if (gameMode === MODE_REVIEW) {
+    if (!startReview()) {
+      backToMenu();
+    }
+    return;
+  }
   if (!currentStageId || !startStage(currentStageId)) {
     backToMenu();
   }

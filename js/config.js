@@ -20,9 +20,11 @@ var KEY_ENDLESS_BEST = 'kanjiStrikerEndlessBest'; // best score of the ENDLESS m
 var KEY_MUSIC = 'kanjiStrikerMusic';         // 'on' / 'off': the soundtrack (added in v0.17.0)
 var KEY_VIBRATION = 'kanjiStrikerVibration'; // 'on' / 'off': phone vibration (added in v0.17.0)
 var KEY_MEDALS = 'kanjiStrikerMedals';       // earned medals (added in v0.17.0)
+var KEY_DAILY = 'kanjiStrikerDaily';         // daily review streak (added in v0.19.0, versioned)
 
 // ---------- Game modes (v0.7.0) ----------
 var MODE_CAMPAIGN = 'campaign'; // galaxy stages, one correct kanji per question
+var MODE_REVIEW = 'review';     // daily review: a short run of the kanji that are due (js/review.js)
 var MODE_ENDLESS = 'endless';   // waves never stop; every ship can be shot down for points
 
 // ---------- Gameplay tuning ----------
@@ -453,6 +455,8 @@ var SRS_AGAIN_MINUTES = 10;                // wrong answer: review again after t
 var SRS_FIRST_HARD_DAYS = 1;               // first success after "new" or after a mistake: hard / good / easy
 var SRS_FIRST_GOOD_DAYS = 3;
 var SRS_FIRST_EASY_DAYS = 7;
+var SRS_SPACED_MIN = 0.1;                  // an answer earlier than this part of the interval changes nothing in the schedule
+var SRS_RELEARN_DAYS = 1;                  // first success after a mistake: check again tomorrow, however fast the answer was
 var SRS_HARD_FACTOR = 1.2;                 // later successes: interval x 1.2 (hard), x ease (good), x ease x 1.3 (easy)
 var SRS_EASY_BONUS = 1.3;
 var SRS_EASE_START = 2.5;
@@ -505,6 +509,17 @@ var SRS_RETRY_GAP = 3;               // a kanji that was missed comes back after
 var SRS_RETRY_MAX = 2;               // ... at most this many times per kanji per run
 var SRS_CONFUSION_STEP = 0.8;        // a decoy the player confused with the question gets +this weight per mistake
 var SRS_CONFUSION_MAX = 3.5;         // limit of that weight
+
+// ---------- Daily review (v0.19.0) ----------
+var REVIEW_SIZE = 12;          // at most this many kanji in one session (about two minutes)
+var REVIEW_MIN = 8;            // fewer due kanji than this: filled up with the ones not seen for the longest time
+var REVIEW_NEEDED = 4;         // a session needs at least this many kanji the player has met
+var REVIEW_RETRY_MAX = 1;      // a missed kanji is asked this many times more
+var REVIEW_SPEED = 62;         // ship speed (pixels per second at the reference height)
+var REVIEW_GROUP_GAP = 2.4;    // seconds between two groups
+var REVIEW_REPAIR = 0.4;       // the ship cannot be destroyed: at 0 HP it is repaired to this share of its hull
+var REVIEW_DAILY_XP = 50;      // extra for the first finished review of a day
+var REVIEW_DAILY_CREDITS = 40;
 
 // Adaptive difficulty (v0.9.0): the campaign watches the last answers and eases or raises the pace a little.
 // 1 = the stage's normal numbers. Endless mode has its own ramp and is not affected.
