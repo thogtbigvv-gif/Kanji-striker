@@ -10,6 +10,8 @@
 
    The game only knows right / wrong, so a result is mapped to a grade:
      wrong -> again (10 min), right and very slow -> hard, right and fast -> easy, otherwise good.
+     A right answer while the question bar SHOWED the kanji is only 'seen': matching is not remembering.
+   Only spaced answers make an interval grow (v0.19.0): several right answers in one sitting count as one review.
    Each question counts once (the first wrong answer, or the correct answer if nothing went wrong before). */
 
 var SRS_CATEGORIES = ['kanji', 'reading', 'vocab', 'context'];
@@ -69,9 +71,21 @@ function srsGradeFor(correct, elapsedMs) {
   return elapsedMs >= SRS_HARD_MS ? 'hard' : 'good';
 }
 
-// Updates one record after an answer (modified SM-2). Wrong = early review, right = longer interval every time.
+// Updates one record after an answer (modified SM-2). Wrong = early review, right = longer interval.
+// The growth is scaled by how much of the interval has really passed: a right answer on the due date gets all of it,
+// one a few seconds after the last answer gets nothing (short-term memory proves nothing about next week).
 function srsSchedule(rec, grade, now) {
   var againDays = SRS_AGAIN_MINUTES / 1440;
+  if (grade === 'seen') {
+    rec.n += 1;
+    rec.c += 1;
+    if (rec.i <= 0) { // first meeting: the first real recall is due soon
+      rec.i = againDays;
+      rec.d = now + rec.i * DAY_MS;
+      rec.t = now;
+    }
+    return rec;
+  }
   rec.n += 1;
   if (grade === 'again') {
     rec.l += 1;
@@ -81,8 +95,15 @@ function srsSchedule(rec, grade, now) {
     rec.i = againDays;
   } else {
     rec.c += 1;
-    rec.s += 1;
     var fresh = rec.i < 1; // new, or coming back after a mistake: start again from the first steps
+    var early = rec.i > 0 && now < rec.d;
+    var spaced = !early ? 1 : fresh ? 0 : Math.min(1, Math.max(0, (now - rec.t) / (rec.i * DAY_MS)));
+    var relearn = fresh && rec.i > 0 && (early || rec.w > 0);
+    var before = rec.i;
+    var easeBefore = rec.e;
+    if (!early || spaced >= SRS_SPACED_MIN) {
+      rec.s += 1; // a streak is made of spaced successes
+    }
     var days;
     if (grade === 'hard') {
       rec.e = Math.max(SRS_EASE_MIN, rec.e + SRS_EASE_HARD);
@@ -95,6 +116,13 @@ function srsSchedule(rec, grade, now) {
     }
     if (!fresh) {
       days = Math.max(days, rec.i); // a successful review never shortens the interval
+      days = before + (days - before) * spaced;
+    } else if (relearn) {
+      days = SRS_RELEARN_DAYS;
+    }
+    rec.e = easeBefore + (rec.e - easeBefore) * spaced;
+    if (early && !fresh && spaced < SRS_SPACED_MIN) {
+      return rec; // same sitting: the answer is counted, the schedule stays exactly as it was
     }
     rec.i = Math.min(SRS_MAX_DAYS, Math.max(againDays, days));
   }
@@ -357,6 +385,7 @@ function srsOnQuestion() {
     kanji: question.kanji,
     category: challenge && SRS_CATEGORIES.indexOf(challenge.type) !== -1 ? challenge.type : 'kanji',
     start: Date.now(),
+    shown: questionShowsAnswer(), // the bar shows the kanji itself
     done: false
   };
   srsRecentKanji.push(question.kanji);
@@ -385,7 +414,7 @@ function srsRecordAnswer(correct) {
   }
   q.done = true;
   var now = Date.now();
-  var grade = srsGradeFor(correct, now - q.start);
+  var grade = correct && q.shown ? 'seen' : srsGradeFor(correct, now - q.start);
   srsSchedule(getLearningRecord(q.kanji, q.category), grade, now);
   markLearningChanged();
   return grade;
