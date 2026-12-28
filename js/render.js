@@ -107,6 +107,10 @@ function updateMenuInfo() {
   } else {
     menuNext.textContent = 'Next: World ' + next.worldId + ', stage ' + next.number + ' - ' + next.name;
   }
+  var dueNow = getReviewSummary().due;
+  if (dueNow > 0) {
+    menuNext.textContent += '  |  Давтах канжи: ' + dueNow;
+  }
 }
 
 // HOW TO PLAY. playAfter = true: the GOT IT button also starts the game (first time only)
@@ -145,6 +149,7 @@ function showModeSelect() {
     : isStageCompleted(nextId) ? 'ALL READY STAGES CLEARED'
     : 'NEXT: STAGE ' + next.worldId + '-' + next.number + '  ' + next.name.toUpperCase();
   modeEndlessMeta.textContent = 'BEST ' + endlessBest;
+  updateReviewCard();
   var starTotals = getCampaignStarTotals();
   modeCampaignStars.textContent = starTotals.max > 0 ? '\u2605 ' + starTotals.stars + ' / ' + starTotals.max : '';
   showOnly(modeSection, true);
@@ -384,7 +389,7 @@ function fillChips(container, kanjiList) {
 }
 
 function showResults() {
-  if (!stageResult || !currentStage) {
+  if (!stageResult || (!currentStage && !stageResult.review)) {
     backToMenu();
     return;
   }
@@ -395,9 +400,11 @@ function showResults() {
   }
   resultsStars.setAttribute('aria-label', r.stars + ' of 3 stars');
 
-  resultsKicker.textContent = 'WORLD ' + r.worldId + ' - STAGE ' + r.stageNumber;
-  resultsTitle.textContent = r.boss ? 'BOSS DEFEATED' : 'STAGE CLEAR';
-  resultsStageName.textContent = currentStage.name.toUpperCase();
+  resultsKicker.textContent = r.review ? 'DAILY REVIEW' : 'WORLD ' + r.worldId + ' - STAGE ' + r.stageNumber;
+  resultsTitle.textContent = r.review ? 'REVIEW DONE' : r.boss ? 'BOSS DEFEATED' : 'STAGE CLEAR';
+  resultsStageName.textContent = r.review
+    ? 'FIRST TRY ' + r.firstTry + ' / ' + r.reviewed + ' \u00b7 STREAK ' + dailyStreak()
+    : currentStage.name.toUpperCase();
   resultsBadge.hidden = !newBest;
 
   resStatScore.textContent = String(r.score);
@@ -408,11 +415,14 @@ function showResults() {
   resStatCombo.textContent = 'x' + r.maxCombo;
   resStatHp.textContent = String(r.hp);
 
+  resXpClearLabel.parentNode.hidden = !!r.review; // a review has no stage and no waves
+  resXpWavesLabel.parentNode.hidden = !!r.review;
   resXpClear.textContent = '+' + r.xpClear;
-  resXpAnswersLabel.textContent = 'CORRECT ANSWERS x' + r.correct;
+  resXpAnswersLabel.textContent = r.review ? 'KANJI REVIEWED x' + r.reviewed : 'CORRECT ANSWERS x' + r.correct;
   resXpAnswers.textContent = '+' + r.xpAnswers;
   resXpWavesLabel.textContent = 'WAVES CLEARED x' + r.wavesCleared;
   resXpWaves.textContent = '+' + r.xpWaves;
+  resXpBonusLabel.textContent = r.review ? 'FIRST REVIEW TODAY' : '3-STAR BONUS';
   resXpBonus.textContent = '+' + r.xpBonus;
   resXpTotal.textContent = '+' + r.xpTotal + ' XP';
   resXpOverall.textContent = 'TOTAL XP ' + totalXp;
@@ -457,11 +467,16 @@ function showResults() {
   fillChips(learnReviewChips, reviewList);
 
   // What comes next
-  var nextId = getNextStageId(r.stageId);
+  var nextId = r.review ? null : getNextStageId(r.stageId);
+  resultsRetryButton.textContent = r.review ? 'REVIEW MORE' : 'RETRY';
   resultsNextButton.hidden = nextId === null;
   if (nextId !== null) {
     var nextStage = CAMPAIGN_STAGES[nextId];
     resultsNext.textContent = 'NEXT: WORLD ' + nextStage.worldId + ' - STAGE ' + nextStage.number + '  ' + nextStage.name.toUpperCase();
+  } else if (r.review) {
+    var dueLeft = getReviewSummary().due;
+    resultsNext.textContent = dueLeft > 0 ? 'Давтах канжи үлдсэн: ' + dueLeft
+      : 'Дараагийн давталт: ' + describeNextReviewMn(nextReviewTime(Date.now()), Date.now());
   } else {
     resultsNext.textContent = 'NO MORE STAGES READY YET. NEW GALAXIES ARE COMING SOON!';
   }
@@ -611,6 +626,12 @@ function getCollectedKanji() {
     }
   }
   return list;
+}
+
+// The same in Mongolian, for the results of a review
+function describeNextReviewMn(nextTime, now) {
+  var hours = Math.round((nextTime - now) / 3600000);
+  return hours < 1 ? '1 цагийн дотор' : hours < 24 ? hours + ' цагийн дараа' : Math.round(hours / 24) + ' хоногийн дараа';
 }
 
 // "due now", "in 3 d", "in 5 h", "in 20 min"
@@ -1462,23 +1483,31 @@ function drawEnemy(enemy) {
 // Here only the small wave and stage labels are drawn in the top corners.
 function drawQuestion() {
   var endless = gameMode === MODE_ENDLESS;
-  if (!currentStage && !endless) {
+  var review = gameMode === MODE_REVIEW;
+  if (!currentStage && !endless && !review) {
     return;
   }
   ctx.textBaseline = 'middle';
   ctx.font = monoFont(10);
   var isBossWave = stageWaves[waveState.index] && stageWaves[waveState.index].boss;
   var waveText = isBossWave ? 'BOSS BATTLE'
+    : review ? 'DAILY REVIEW'
     : endless ? 'WAVE ' + (waveState.index + 1)
     : 'WAVE ' + (waveState.index + 1) + '/' + stageWaves.length;
-  var stageText = endless ? 'KILLS ' + endlessKills : 'STAGE ' + currentStage.worldId + '-' + currentStage.number;
+  var stageText = endless ? 'KILLS ' + endlessKills : review ? reviewDoneCount() + ' / ' + reviewTotal : 'STAGE ' + currentStage.worldId + '-' + currentStage.number;
   ctx.textAlign = 'left';
   drawShadowText(waveText, 8, 11, isBossWave ? '#ff6b86' : '#b4bccb');
   ctx.textAlign = 'right';
   drawShadowText(stageText, viewWidth - 8, 11, '#b4bccb');
 
+  if (review) { // one track that fills up with every kanji that is done
+    ctx.fillStyle = 'rgba(180, 188, 203, 0.25)';
+    ctx.fillRect(8, 19, viewWidth - 16, 2);
+    ctx.fillStyle = '#66e0ff';
+    ctx.fillRect(8, 19, (viewWidth - 16) * (reviewTotal > 0 ? reviewDoneCount() / reviewTotal : 0), 2);
+  }
   // Campaign: a thin wave progress track under the labels (one segment per wave)
-  if (!endless && stageWaves.length > 0) {
+  if (!endless && !review && stageWaves.length > 0) {
     var segW = Math.min(26, (viewWidth * 0.3) / stageWaves.length);
     var startX = 8;
     for (var i = 0; i < stageWaves.length; i++) {
@@ -1546,15 +1575,15 @@ function drawWaveBanner() {
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  var title = def.boss ? 'WARNING' : 'WAVE ' + (waveState.index + 1);
+  var title = def.boss ? 'WARNING' : gameMode === MODE_REVIEW ? 'REVIEW' : 'WAVE ' + (waveState.index + 1);
   ctx.font = monoFont(def.boss ? 38 : 34);
   drawShadowText(title, centerX - slide, centerY, def.boss ? (Math.floor(totalTime * 6) % 2 ? '#ff4d6d' : '#ffffff') : '#ffd21f', 3);
   ctx.font = monoFont(15);
-  drawShadowText(def.boss ? currentBossType().name + ' APPROACHING' : def.name.toUpperCase(), centerX + slide, centerY + 30, '#ffffff');
+  drawShadowText(def.boss ? currentBossType().name + ' APPROACHING' : gameMode === MODE_REVIEW ? reviewTotal + ' KANJI TO RECALL' : def.name.toUpperCase(), centerX + slide, centerY + 30, '#ffffff');
 
   if (waveState.index === 0 && (currentStage || gameMode === MODE_ENDLESS)) {
     ctx.font = monoFont(12);
-    drawShadowText(gameMode === MODE_ENDLESS ? 'ENDLESS MODE - SHOOT EVERYTHING!'
+    drawShadowText(gameMode === MODE_ENDLESS ? 'ENDLESS MODE - SHOOT THE BONUS KANJI'
       : 'STAGE ' + currentStage.worldId + '-' + currentStage.number + '  ' + currentStage.name.toUpperCase(), centerX, centerY + 60, '#6fb7ff');
   }
   ctx.restore();
@@ -1946,7 +1975,7 @@ function drawStageClear() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = monoFont(32);
-  drawShadowText(stageResult && stageResult.boss ? 'BOSS DEFEATED' : 'STAGE CLEAR', 0, 0, '#5dff8a', 3);
+  drawShadowText(stageResult && stageResult.review ? 'REVIEW DONE' : stageResult && stageResult.boss ? 'BOSS DEFEATED' : 'STAGE CLEAR', 0, 0, '#5dff8a', 3);
   ctx.restore();
   ctx.globalAlpha = 1;
 

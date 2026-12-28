@@ -476,7 +476,8 @@ function buildChallengeFor(item) {
   }
   var saved = progress[item.kanji];
   var hits = saved && typeof saved.hits === 'number' ? saved.hits : 0;
-  if (hits < CHALLENGE_MIN_HITS) {
+  var wanted = gameMode === MODE_REVIEW ? reviewCategory(item.kanji) : null; // the type that is due (js/review.js)
+  if (hits < CHALLENGE_MIN_HITS && !(wanted && wanted !== 'kanji')) {
     noteChallengeAsked('kanji', '');
     return null; // not known well enough yet: plain kanji question
   }
@@ -501,6 +502,11 @@ function buildChallengeFor(item) {
     }
     if (others > 0) {
       weights[lastChallengeType] = 0;
+    }
+  }
+  if (wanted) {
+    for (i = 0; i < types.length; i++) {
+      weights[types[i]] = types[i] === wanted ? 1 : 0;
     }
   }
   var unlocked = unlockedKanjiSet();

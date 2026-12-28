@@ -419,13 +419,16 @@ function awardRunCredits(cleared, stars, firstClear) {
     return 0;
   }
   creditsAwarded = true;
-  if (gameMode !== MODE_ENDLESS && (!currentStageId || !isStageUnlocked(currentStageId))) {
+  if (gameMode === MODE_CAMPAIGN && (!currentStageId || !isStageUnlocked(currentStageId))) {
     runCredits = 0;
     return 0; // a locked stage opened with ?stage= pays nothing (it is for testing)
   }
   var amount = Math.min(CREDITS_ANSWER_CAP, runStats.correct * CREDITS_PER_ANSWER);
   if (gameMode === MODE_ENDLESS) {
     amount += Math.min(ENDLESS_CREDIT_CAP, Math.floor(score / ENDLESS_CREDIT_SCORE_DIV));
+  }
+  if (gameMode === MODE_REVIEW && stageResult && stageResult.firstToday) {
+    amount += REVIEW_DAILY_CREDITS;
   }
   if (cleared) {
     amount += CREDITS_STAGE_CLEAR + stars * CREDITS_PER_STAR;
